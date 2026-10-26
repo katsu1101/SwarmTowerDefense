@@ -184,8 +184,6 @@
             z-index: 100;
             white-space: nowrap;
         }
-        #announcement.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-        #announcement.clear { color: #ffcc00; text-shadow: 0 0 15px rgba(255,204,0,0.8), 0 0 30px rgba(0,0,0,0.9); }
 
         #victory-modal {
             position: absolute;
@@ -210,9 +208,9 @@
             text-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
         }
         @keyframes rainbowGlow {
-            0% { background-position: 0% 50%; }
+            0% { background-position: 0 50%; }
             50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            100% { background-position: 0 50%; }
         }
         .victory-stats {
             background: rgba(30, 30, 42, 0.9);
@@ -915,7 +913,7 @@
       enemy.rewardGold = isBoss ? Math.floor((baseReward * 4.5 + 200) * 0.1) : baseReward;
 
       this.updateEnemyVisual(enemy, wave.maxHp);
-      enemy.x = 0 * this.TILE_SIZE + this.TILE_SIZE / 2 + (Math.random() - 0.5) * 20;
+      enemy.x = this.TILE_SIZE / 2 + (Math.random() - 0.5) * 20;
       enemy.y = Math.floor(this.ROWS / 2) * this.TILE_SIZE + this.TILE_SIZE / 2 + (Math.random() - 0.5) * 20;
       enemy.sprite.x = enemy.x; enemy.sprite.y = enemy.y;
 
@@ -1202,7 +1200,7 @@
       for (let r = 0; r <= this.ROWS; r++) { gfx.moveTo(0, r * this.TILE_SIZE); gfx.lineTo(this.COLS * this.TILE_SIZE, r * this.TILE_SIZE); }
       for (let c = 0; c <= this.COLS; c++) { gfx.moveTo(c * this.TILE_SIZE, 0); gfx.lineTo(c * this.TILE_SIZE, this.ROWS * this.TILE_SIZE); }
 
-      const startPixelX = 0 * this.TILE_SIZE + this.TILE_SIZE / 2;
+      const startPixelX = this.TILE_SIZE / 2;
       const startPixelY = Math.floor(this.ROWS / 2) * this.TILE_SIZE + this.TILE_SIZE / 2;
 
       gfx.beginFill(0x00ff88, 0.15);
@@ -1210,7 +1208,7 @@
       gfx.endFill();
 
       gfx.beginFill(0x00ff88, 0.4);
-      gfx.drawRect(0 * this.TILE_SIZE + 1, Math.floor(this.ROWS / 2) * this.TILE_SIZE + 1, this.TILE_SIZE - 2, this.TILE_SIZE - 2);
+      gfx.drawRect(1, Math.floor(this.ROWS / 2) * this.TILE_SIZE + 1, this.TILE_SIZE - 2, this.TILE_SIZE - 2);
       gfx.endFill();
 
       gfx.beginFill(0xff3300, 0.4);
