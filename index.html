@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Swarm Tower Defense - Super Victory Edition</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 10px;
+            background-color: #121216;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #home-screen {
+            width: 580px;
+            height: 560px;
+            background: #1e1e24;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 0 25px rgba(0,0,0,0.8);
+            text-align: center;
+        }
+        .title-area h1 {
+            margin: 0;
+            font-size: 26px;
+            color: #00ffcc;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+        }
+        .title-area p {
+            margin: 4px 0 0 0;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .mode-select-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .mode-card {
+            background: #121216;
+            border: 1px solid #334;
+            border-radius: 6px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s, transform 0.1s;
+            text-align: left;
+        }
+        .mode-card:hover {
+            background: #252533;
+            border-color: #00ffcc;
+            transform: translateX(3px);
+        }
+        .mode-info h3 { margin: 0 0 2px 0; font-size: 14px; }
+        .mode-info p { margin: 0; font-size: 11px; color: #aaa; }
+        .mode-card.tutorial h3 { color: #00ff88; }
+        .mode-card.training h3 { color: #33ccff; }
+        .mode-card.easy h3 { color: #ffcc00; }
+        .mode-card.normal h3 { color: #ff9933; }
+        .mode-card.hard h3 { color: #ff3366; }
+
+        .play-btn {
+            background: #00cc88;
+            color: #000;
+            font-weight: bold;
+            font-size: 12px;
+            padding: 6px 14px;
+            border-radius: 4px;
+            border: none;
+        }
+
+        #game-view {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #ui-container {
+            width: 560px;
+            margin-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        #ui {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 6px;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            background: #1e1e24;
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            white-space: nowrap;
+        }
+        #ui > div {
+            white-space: nowrap;
+        }
+        .gold-text { color: #ffcc00; font-weight: bold; font-size: 12px; }
+        .bar-wrapper { display: flex; flex-direction: column; gap: 3px; }
+        .bar-label { font-size: 10px; color: #aaa; display: flex; justify-content: space-between; }
+        .progress-bar-container {
+            width: 100%;
+            height: 7px;
+            background-color: #2a2a35;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #444;
+        }
+        #game-progress-bar {
+            width: 1%;
+            height: 100%;
+            background: linear-gradient(90deg, #ffcc00, #ff8800);
+            transition: width 0.3s ease-out;
+        }
+        #life-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff3355, #00ff88);
+            transition: width 0.2s ease-out;
+        }
+        button {
+            background-color: #00cc88;
+            color: #000;
+            border: none;
+            padding: 6px 8px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        button:hover { background-color: #00ffaa; }
+        button:active { transform: scale(0.96); }
+        button:disabled { background-color: #444; color: #888; cursor: not-allowed; transform: none; }
+        #home-return-btn { background-color: #333344; color: #aaa; border: 1px solid #555; }
+        #home-return-btn:hover { background-color: #444455; color: #fff; }
+
+        #game-container {
+            width: 560px;
+            height: 420px;
+            border: 2px solid #333;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+        #announcement {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            font-size: 30px;
+            font-weight: 900;
+            text-align: center;
+            color: #ffffff;
+            text-shadow: 0 0 12px rgba(0,255,204,0.8), 0 0 24px rgba(0,0,0,0.9);
+            pointer-events: none;
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+            z-index: 100;
+            white-space: nowrap;
+        }
+        #announcement.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        #announcement.clear { color: #ffcc00; text-shadow: 0 0 15px rgba(255,204,0,0.8), 0 0 30px rgba(0,0,0,0.9); }
+
+        #victory-modal {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 10, 18, 0.85);
+            backdrop-filter: blur(8px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+        }
+        .victory-title {
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #ffcc00, #ff8800, #00ffcc, #ff00ff);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbowGlow 3s ease infinite;
+            margin: 0 0 10px 0;
+            text-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+        }
+        @keyframes rainbowGlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .victory-stats {
+            background: rgba(30, 30, 42, 0.9);
+            border: 2px solid #ffcc00;
+            box-shadow: 0 0 25px rgba(255, 204, 0, 0.3);
+            border-radius: 8px;
+            padding: 16px 24px;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.8;
+            margin-bottom: 16px;
+        }
+        .victory-stats span { color: #ffcc00; font-weight: bold; font-size: 15px; }
+        .victory-buttons { display: flex; gap: 12px; }
+        .victory-btn { padding: 10px 20px; font-size: 13px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+
+        #upgrade-popup {
+            position: absolute;
+            display: none;
+            flex-direction: column;
+            gap: 3px;
+            background: rgba(22, 22, 30, 0.97);
+            border: 1px solid #00ffcc;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+            padding: 6px;
+            border-radius: 6px;
+            z-index: 200;
+            width: 185px;
+            backdrop-filter: blur(4px);
+        }
+        #upgrade-popup-title {
+            font-size: 10px;
+            color: #00ffcc;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 1px;
+            border-bottom: 1px solid #334;
+            padding-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #popup-evolve-options { display: flex; flex-direction: column; gap: 3px; max-height: none; overflow-y: visible; }
+        .upgrade-btn {
+            background: #2a2a38;
+            color: #fff;
+            border: 1px solid #445;
+            padding: 3px 6px;
+            font-size: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            white-space: nowrap;
+            transition: background 0.15s, border-color 0.15s;
+        }
+        .upgrade-btn:hover:not(:disabled) { background: #3a3a4e; border-color: #00ffaa; }
+        .upgrade-btn:disabled { opacity: 0.5; }
+        .upgrade-btn .type { font-weight: bold; }
+        .upgrade-btn .cost { color: #ffcc00; font-weight: bold; font-size: 9px; }
+        .upgrade-btn.heavy { order: 1; }
+        .upgrade-btn.rapid { order: 2; }
+        .upgrade-btn.range { order: 3; }
+        .upgrade-btn.aoe_aura { order: 4; }
+        .upgrade-btn.aoe_splash { order: 5; }
+        .upgrade-btn.shredder { order: 6; }
+        .upgrade-btn.slow { order: 7; }
+        .upgrade-btn.half_hp { order: 8; }
+        .upgrade-btn.heavy .type { color: #ff5566; }
+        .upgrade-btn.shredder .type { color: #ff2222; }
+        .upgrade-btn.rapid .type { color: #00ffff; }
+        .upgrade-btn.range .type { color: #00ff88; }
+        .upgrade-btn.aoe_aura .type { color: #cc66ff; }
+        .upgrade-btn.aoe_splash .type { color: #ff9933; }
+        .upgrade-btn.slow .type { color: #33ccff; }
+        .upgrade-btn.half_hp .type { color: #ff33cc; }
+        .upgrade-btn.levelup { background: #1a3a2a; border-color: #00cc88; padding: 4px 6px; }
+        .upgrade-btn.maxlevel { background: #3a2a1a; border-color: #ffaa00; padding: 4px 6px; }
+        .upgrade-btn.sell { margin-top: 1px; border-color: #ff4455; background: #3a1a22; padding: 4px 6px; }
+
+        .info { font-size: 11px; color: #aaa; margin-top: 6px; text-align: center; line-height: 1.4; }
+        .info span { color: #ffcc00; font-weight: bold; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+</head>
+<body>
+
+<div id="home-screen">
+    <div class="title-area">
+        <h1>SWARM TOWER DEFENSE</h1>
+        <p>〜 プレイモードを選択してください 〜</p>
+    </div>
+    <div class="mode-select-container">
+        <div class="mode-card tutorial" onclick="GameApp.start('tutorial')">
+            <div class="mode-info"><h3>🌱 チュートリアル</h3><p>初期砲台のみ配置可能 / 進化・強化なし (全5ウェーブ)</p></div>
+            <button class="play-btn">開始</button>
+        </div>
+        <div class="mode-card training" onclick="GameApp.start('training')">
+            <div class="mode-info"><h3>🎯 トレーニング</h3><p>攻撃・射程・自分中心範囲型のみ (全10ウェーブ)</p></div>
+            <button class="play-btn">開始</button>
+        </div>
+        <div class="mode-card easy" onclick="GameApp.start('easy')">
+            <div class="mode-info"><h3>⭐ イージー</h3><p>デバフ＆HP半減なし・Lv3まで解放 (全20ウェーブ)</p></div>
+            <button class="play-btn">開始</button>
+        </div>
+        <div class="mode-card normal" onclick="GameApp.start('normal')">
+            <div class="mode-info"><h3>🔥🔥 ノーマル</h3><p>全進化解放・最大レベルLv5 (全50ウェーブ)</p></div>
+            <button class="play-btn">開始</button>
+        </div>
+        <div class="mode-card hard" onclick="GameApp.start('hard')">
+            <div class="mode-info"><h3>💀 ハード</h3><p>全進化解放・高難易度エンドレス (全100ウェーブ)</p></div>
+            <button class="play-btn">開始</button>
+        </div>
+    </div>
+    <div class="info" style="margin-top: 0;">💰 売却時は費やした全額が <span>100%返金</span> されます！</div>
+</div>
+
+<div id="game-view">
+    <div id="ui-container">
+        <div id="ui">
+            <button id="home-return-btn">🏠 モード選択</button>
+            <button id="next-wave-btn">次のフェーズ</button>
+            <div>所持金: <span id="gold-count" class="gold-text">500 G</span></div>
+            <div>到達: <span id="wave-count" style="color: #ffcc00; font-weight: bold;">1</span>/<span id="max-wave-text">100</span></div>
+            <div>残り: <span id="enemy-count" style="color: #00ffcc; font-weight: bold;">0</span></div>
+            <div>撃破: <span id="kill-count" style="color: #ff3366; font-weight: bold;">0</span></div>
+        </div>
+        <div class="bar-wrapper">
+            <div class="bar-label"><span>ライフ残量</span><span id="life-text">20 / 20</span></div>
+            <div class="progress-bar-container"><div id="life-bar"></div></div>
+        </div>
+        <div class="bar-wrapper">
+            <div class="bar-label"><span id="progress-mode-title">進行度</span><span id="game-progress-text">1%</span></div>
+            <div class="progress-bar-container"><div id="game-progress-bar"></div></div>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <div id="announcement"></div>
+        <div id="victory-modal">
+            <div class="victory-title">🎉 STAGE CLEAR! 🎉</div>
+            <div class="victory-stats">
+                モード: <span id="victory-mode-name">-</span><br>
+                残存ライフ: <span id="victory-life">-</span> / 20<br>
+                総撃破数: <span id="victory-kills">-</span> 敵<br>
+                最終残金: <span id="victory-gold">-</span> G
+            </div>
+            <div class="victory-buttons">
+                <button class="victory-btn" style="background: #00ffcc; color: #000;" onclick="GameApp.restart()">🔄 もう一度プレイ</button>
+                <button class="victory-btn" style="background: #ffcc00; color: #000;" onclick="GameApp.returnHome()">🏠 ホームへ戻る</button>
+            </div>
+        </div>
+
+        <div id="upgrade-popup">
+            <div id="upgrade-popup-title">砲台操作</div>
+            <div id="popup-evolve-options">
+                <button class="upgrade-btn heavy" data-type="heavy"><span class="type">💥 攻撃型</span><span class="cost">80 G</span></button>
+                <button class="upgrade-btn rapid" data-type="rapid"><span class="type">⚡ 連射型</span><span class="cost">80 G</span></button>
+                <button class="upgrade-btn range" data-type="range"><span class="type">🎯 射程型</span><span class="cost">80 G</span></button>
+                <button class="upgrade-btn aoe_aura" data-type="aoe_aura"><span class="type">🌀 自分中心範囲型</span><span class="cost">80 G</span></button>
+                <button class="upgrade-btn aoe_splash" data-type="aoe_splash"><span class="type">🔥 着弾範囲型</span><span class="cost">80 G</span></button>
+                <button class="upgrade-btn shredder" data-type="shredder"><span class="type">🛡️ 防御低下型</span><span class="cost">80 G</span></button>
+                <button class="upgrade-btn slow" data-type="slow"><span class="type">❄️ スピード低下型</span><span class="cost">80 G</span></button>
+                <button class="upgrade-btn half_hp" data-type="half_hp"><span class="type">💀 HP半減型</span><span class="cost">80 G</span></button>
+            </div>
+            <button class="upgrade-btn levelup" data-type="levelup" id="popup-levelup-btn" style="display:none;">
+                <span class="type" id="levelup-label">⭐ Lvアップ</span><span class="cost" id="levelup-cost">50 G</span>
+            </button>
+            <button class="upgrade-btn maxlevel" data-type="maxlevel" id="popup-maxlevel-btn" style="display:none;">
+                <span class="type" id="maxlevel-label">🚀 最大Lv一括</span><span class="cost" id="maxlevel-cost">200 G</span>
+            </button>
+            <button class="upgrade-btn sell" data-type="sell">
+                <span class="type">🗑️ 売却（撤去）</span><span class="cost" id="sell-refund">+50 G</span>
+            </button>
+        </div>
+    </div>
+    <div class="info">💰 売却時は費やした全額が <span>100%満額返金</span> されます！</div>
+</div>
+
+<script>
+  const SoundSystem = {
+    ctx: null,
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    },
+    playTone(type, startFreq, endFreq, duration, gainVal) {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(startFreq, now);
+      if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    },
+    shoot() { this.playTone('sawtooth', 600, 150, 0.07, 0.03); },
+    hit() { this.playTone('triangle', 140, 40, 0.04, 0.04); },
+    upgrade() { this.playTone('sine', 400, 800, 0.2, 0.12); },
+    sell() { this.playTone('sawtooth', 500, 200, 0.15, 0.1); },
+    waveStart() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(300, now);
+      osc.frequency.setValueAtTime(450, now + 0.08);
+      osc.frequency.setValueAtTime(600, now + 0.16);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    },
+    defeat(isBoss = false) {
+      if (!this.ctx) return;
+      const duration = isBoss ? 0.3 : 0.12;
+      const buffer = this.ctx.createBuffer(1, this.ctx.sampleRate * duration, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(isBoss ? 400 : 900, this.ctx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(60, this.ctx.currentTime + duration);
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(isBoss ? 0.22 : 0.05, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      noise.start();
+    },
+    grandVictory() {
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime + 0.05;
+      const C5 = 523.25, E5 = 659.25, G5 = 783.99, B5 = 987.77, C6 = 1046.50, E6 = 1318.51;
+      const notes = [
+        { f: C5, t: 0, d: 0.15 }, { f: E5, t: 0.15, d: 0.15 }, { f: G5, t: 0.30, d: 0.15 },
+        { f: C6, t: 0.45, d: 0.40 }, { f: B5, t: 0.85, d: 0.15 }, { f: C6, t: 1.00, d: 0.60 },
+        { f: G5, t: 1.65, d: 0.20 }, { f: C6, t: 1.85, d: 0.20 }, { f: E6, t: 2.05, d: 0.80 }
+      ];
+      notes.forEach(n => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+        gain.gain.setValueAtTime(0.2, now + n.t);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + n.t);
+        osc.stop(now + n.t + n.d);
+      });
+    }
+  };
+
+  const GameApp = {
+    COLS: 20, ROWS: 15, TILE_SIZE: 28,
+    MODES: {
+      tutorial: { name: 'チュートリアル', maxWave: 5, allowEvolve: false, maxLevel: 1, allowedTypes: [] },
+      training: { name: 'トレーニング', maxWave: 10, allowEvolve: true, maxLevel: 1, allowedTypes: ['heavy', 'range', 'aoe_aura'] },
+      easy:     { name: 'イージー',     maxWave: 20, allowEvolve: true, maxLevel: 3, allowedTypes: ['heavy', 'range', 'aoe_aura', 'rapid', 'aoe_splash'] },
+      normal:   { name: 'ノーマル',     maxWave: 50, allowEvolve: true, maxLevel: 5, allowedTypes: ['heavy', 'shredder', 'rapid', 'range', 'aoe_aura', 'aoe_splash', 'slow', 'half_hp'] },
+      hard:     { name: 'ハード',       maxWave: 100, allowEvolve: true, maxLevel: 5, allowedTypes: ['heavy', 'shredder', 'rapid', 'range', 'aoe_aura', 'aoe_splash', 'slow', 'half_hp'] }
+    },
+    currentMode: 'normal',
+    maxWaveConfig: 100,
+    app: null,
+    isRunning: false,
+    life: 20,
+    gold: 500,
+    currentWave: 1,
+    killCount: 0,
+    totalProcessedEnemies: 0,
+    totalAllWaveEnemies: 0,
+    isGameCleared: false,
+    grid: [],
+    flowField: [],
+    towers: [],
+    enemies: [],
+    enemyPool: [],
+    bullets: [],
+    bulletPool: [],
+    activeWaves: [],
+    victoryParticles: [],
+    selectedTower: null,
+    textureCache: new Map(),
+    bulletTexture: null,
+
+    start(modeKey) {
+      SoundSystem.init();
+      this.currentMode = modeKey;
+      this.maxWaveConfig = this.MODES[modeKey].maxWave;
+
+      document.getElementById('home-screen').style.display = 'none';
+      document.getElementById('victory-modal').style.display = 'none';
+      document.getElementById('game-view').style.display = 'flex';
+
+      document.getElementById('max-wave-text').textContent = this.maxWaveConfig;
+      document.getElementById('progress-mode-title').textContent = `${this.MODES[modeKey].name} 進行度`;
+
+      this.initInstance();
+    },
+
+    restart() {
+      this.start(this.currentMode);
+    },
+
+    returnHome() {
+      this.hideUpgradePopup();
+      this.isRunning = false;
+      document.getElementById('victory-modal').style.display = 'none';
+
+      if (this.app) {
+        try {
+          this.app.destroy(true, { children: true, texture: true, baseTexture: true });
+        } catch(e) {}
+        this.app = null;
+      }
+
+      document.getElementById('game-view').style.display = 'none';
+      document.getElementById('home-screen').style.display = 'flex';
+    },
+
+    initInstance() {
+      this.isRunning = false;
+      if (this.app) {
+        try {
+          this.app.destroy(true, { children: true, texture: true, baseTexture: true });
+        } catch(e) {}
+        this.app = null;
+      }
+
+      const container = document.getElementById('game-container');
+      const oldCanvas = container.querySelector('canvas');
+      if (oldCanvas) oldCanvas.remove();
+
+      this.life = 20;
+      this.gold = 500;
+      this.currentWave = 1;
+      this.killCount = 0;
+      this.totalProcessedEnemies = 0;
+      this.totalAllWaveEnemies = 0;
+      this.isGameCleared = false;
+      this.activeWaves = [];
+      this.enemies = []; this.enemyPool = [];
+      this.bullets = []; this.bulletPool = [];
+      this.towers = []; this.victoryParticles = [];
+      this.selectedTower = null;
+      this.textureCache.clear();
+
+      this.grid = Array.from({ length: this.ROWS }, () => new Array(this.COLS).fill(0));
+      this.flowField = Array.from({ length: this.ROWS }, () => new Array(this.COLS).fill({ x: 0, y: 0 }));
+
+      const width = this.COLS * this.TILE_SIZE;
+      const height = this.ROWS * this.TILE_SIZE;
+
+      this.app = new PIXI.Application({
+        width, height, backgroundColor: 0x111116,
+        resolution: window.devicePixelRatio || 1, autoDensity: true
+      });
+      container.appendChild(this.app.view);
+
+      this.gridContainer = new PIXI.Container();
+      this.rangeGuideContainer = new PIXI.Container();
+      this.towerContainer = new PIXI.Container();
+      this.enemyContainer = new PIXI.Container();
+      this.bulletContainer = new PIXI.Container();
+      this.fxContainer = new PIXI.Container();
+
+      this.app.stage.addChild(
+        this.gridContainer,
+        this.rangeGuideContainer,
+        this.towerContainer,
+        this.enemyContainer,
+        this.bulletContainer,
+        this.fxContainer
+      );
+
+      const bulletGfx = new PIXI.Graphics();
+      bulletGfx.beginFill(0xffff00);
+      bulletGfx.drawCircle(2, 2, 2);
+      bulletGfx.endFill();
+      this.bulletTexture = this.app.renderer.generateTexture(bulletGfx);
+
+      const nextBtn = document.getElementById('next-wave-btn');
+      nextBtn.disabled = false;
+      nextBtn.textContent = '次のフェーズ';
+      document.getElementById('wave-count').textContent = '1';
+
+      this.app.view.addEventListener('pointerdown', (e) => {
+        if (!this.isRunning) return;
+        SoundSystem.init();
+        const rect = this.app.view.getBoundingClientRect();
+        const gx = Math.floor((e.clientX - rect.left) / this.TILE_SIZE);
+        const gy = Math.floor((e.clientY - rect.top) / this.TILE_SIZE);
+
+        if (gx >= 0 && gx < this.COLS && gy >= 0 && gy < this.ROWS) {
+          const existing = this.towers.find(t => t.gx === gx && t.gy === gy);
+          if (existing) {
+            if (this.selectedTower === existing) this.hideUpgradePopup();
+            else this.showUpgradePopup(existing);
+          } else {
+            this.hideUpgradePopup();
+            this.placeTower(gx, gy);
+          }
+        }
+      });
+
+      let frameCount = 0;
+      this.app.ticker.add(() => {
+        if (!this.isRunning || !this.app) return;
+        frameCount++;
+
+        if (this.isGameCleared && this.victoryParticles.length > 0) {
+          for (let i = this.victoryParticles.length - 1; i >= 0; i--) {
+            const p = this.victoryParticles[i];
+            p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.rotation += p.rotSpeed; p.alpha -= 0.005;
+            p.gfx.x = p.x; p.gfx.y = p.y; p.gfx.rotation = p.rotation; p.gfx.alpha = p.alpha;
+            if (p.alpha <= 0) { this.fxContainer.removeChild(p.gfx); this.victoryParticles.splice(i, 1); }
+          }
+        }
+
+        if (this.life <= 0 || this.isGameCleared) return;
+
+        if (this.activeWaves.length > 0) {
+          for (const w of this.activeWaves) {
+            if (w.enemiesToSpawn > 0) { this.spawnEnemy(w); this.spawnEnemy(w); this.spawnEnemy(w); }
+          }
+        }
+
+        const startX = 0, startY = Math.floor(this.ROWS / 2);
+        const startPxX = startX * this.TILE_SIZE + this.TILE_SIZE / 2;
+        const startPxY = startY * this.TILE_SIZE + this.TILE_SIZE / 2;
+        const invRadius = this.TILE_SIZE * 2.5;
+
+        for (let i = this.enemies.length - 1; i >= 0; i--) {
+          const e = this.enemies[i];
+          if (e.slowTimer > 0) {
+            e.slowTimer--;
+            e.speed = e.baseSpeed * e.slowFactor;
+            if (e.slowTimer <= 0) {
+              e.speed = e.baseSpeed;
+            }
+          }
+
+          // 毎フレーム常に最新の見た目（デバフ状態）を判定・反映する
+          this.updateEnemyVisual(e, e.waveRef.maxHp);
+
+          const gx = Math.floor(e.x / this.TILE_SIZE), gy = Math.floor(e.y / this.TILE_SIZE);
+          if (gx >= 0 && gx < this.COLS && gy >= 0 && gy < this.ROWS) {
+            const dir = this.flowField[gy][gx];
+            e.x += dir.x * e.speed; e.y += dir.y * e.speed;
+          }
+          e.sprite.x = e.x; e.sprite.y = e.y;
+          e.sprite.alpha = (Math.hypot(e.x - startPxX, e.y - startPxY) < invRadius) ? 0.4 : 1.0;
+
+          if (gx === this.COLS - 1 && gy === startY) {
+            this.life -= (e.isBoss ? 5 : 1);
+            this.recycleEnemy(e, i);
+            this.updateProgressBar();
+            if (this.life <= 0) { nextBtn.disabled = true; nextBtn.textContent = 'ゲームオーバー'; return; }
+          }
+        }
+
+        for (const t of this.towers) {
+          t.cooldown--;
+          if (t.type === 'aoe_aura' && frameCount % 20 === 0) {
+            for (let i = this.enemies.length - 1; i >= 0; i--) {
+              const e = this.enemies[i];
+              if (Math.hypot(e.x - startPxX, e.y - startPxY) < invRadius) continue;
+              if (Math.hypot(e.x - t.x, e.y - t.y) <= t.range) this.applyHit(e, t.type, t.damage, 0, 0);
+            }
+          }
+          let bestTarget = null, bestMetric = -Infinity, minSq = t.range * t.range;
+          for (const e of this.enemies) {
+            if (Math.hypot(e.x - startPxX, e.y - startPxY) < invRadius) continue;
+            const distSq = (e.x - t.x) ** 2 + (e.y - t.y) ** 2;
+            if (distSq <= t.range * t.range) {
+              if (t.type === 'shredder' && e.def * 10000 - distSq > bestMetric) { bestMetric = e.def * 10000 - distSq; bestTarget = e; }
+              else if (t.type === 'slow' && e.speed * 10000 - distSq > bestMetric) { bestMetric = e.speed * 10000 - distSq; bestTarget = e; }
+              else if (t.type === 'half_hp' && e.hp * 10000 - distSq > bestMetric) { bestMetric = e.hp * 10000 - distSq; bestTarget = e; }
+              else if (distSq <= minSq) { minSq = distSq; bestTarget = e; }
+            }
+          }
+          if (bestTarget && t.turretContainer) {
+            t.turretContainer.rotation = Math.atan2(bestTarget.y - t.y, bestTarget.x - t.x);
+            if (t.cooldown <= 0 && t.type !== 'aoe_aura') { this.fireBullet(t, bestTarget); t.cooldown = t.fireRate; }
+          }
+        }
+
+        for (let i = this.bullets.length - 1; i >= 0; i--) {
+          const b = this.bullets[i];
+          if (!this.enemies.includes(b.target) || Math.hypot(b.target.x - startPxX, b.target.y - startPxY) < invRadius) {
+            this.recycleBullet(b, i); continue;
+          }
+          const dx = b.target.x - b.x, dy = b.target.y - b.y, dist = Math.hypot(dx, dy);
+          if (dist < b.speed) {
+            const hx = b.target.x, hy = b.target.y;
+            for (let ei = this.enemies.length - 1; ei >= 0; ei--) {
+              const targetE = this.enemies[ei];
+              if (targetE && Math.hypot(targetE.x - hx, targetE.y - hy) <= b.splashRadius) {
+                this.applyHit(targetE, b.towerType, b.damage, b.shredAmount, b.slowPower);
+              }
+            }
+            SoundSystem.hit();
+            this.recycleBullet(b, i);
+          } else {
+            b.x += (dx / dist) * b.speed; b.y += (dy / dist) * b.speed;
+            b.sprite.x = b.x; b.sprite.y = b.y;
+          }
+        }
+
+        for (let i = this.activeWaves.length - 1; i >= 0; i--) {
+          const w = this.activeWaves[i];
+          if (w.enemiesToSpawn === 0 && this.enemies.filter(e => e.waveRef === w).length === 0) {
+            this.activeWaves.splice(i, 1);
+          }
+        }
+
+        if (this.currentWave > this.maxWaveConfig && this.activeWaves.length === 0 && this.enemies.length === 0 && this.life > 0 && !this.isGameCleared) {
+          this.triggerVictory();
+        }
+
+        document.getElementById('enemy-count').textContent = this.enemies.length;
+        document.getElementById('kill-count').textContent = this.killCount;
+      });
+
+      this.drawGrid();
+      this.updateFlowField();
+      this.updateProgressBar();
+      this.updateGoldUI();
+      this.isRunning = true;
+    },
+
+    triggerVictory() {
+      this.isGameCleared = true;
+      this.hideUpgradePopup();
+      SoundSystem.grandVictory();
+
+      const colors = [0xffcc00, 0x00ffcc, 0xff3366, 0x00ff88, 0xcc66ff, 0xffaa00];
+      for (let i = 0; i < 150; i++) {
+        const gfx = new PIXI.Graphics();
+        gfx.beginFill(colors[Math.floor(Math.random() * colors.length)]);
+        if (Math.random() < 0.5) gfx.drawRect(-4, -4, 8, 8); else gfx.drawCircle(0, 0, 5);
+        gfx.endFill();
+        const p = {
+          gfx, x: this.app.screen.width / 2 + (Math.random() - 0.5) * 80,
+          y: this.app.screen.height / 2 + (Math.random() - 0.5) * 80,
+          vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 12 - 4,
+          gravity: 0.2, rotation: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.2, alpha: 1.0
+        };
+        gfx.x = p.x; gfx.y = p.y;
+        this.fxContainer.addChild(gfx);
+        this.victoryParticles.push(p);
+      }
+
+      document.getElementById('victory-mode-name').textContent = this.MODES[this.currentMode].name;
+      document.getElementById('victory-life').textContent = this.life;
+      document.getElementById('victory-kills').textContent = this.killCount;
+      document.getElementById('victory-gold').textContent = this.gold;
+      setTimeout(() => { document.getElementById('victory-modal').style.display = 'flex'; }, 800);
+      document.getElementById('next-wave-btn').disabled = true;
+      document.getElementById('next-wave-btn').textContent = 'ALL CLEARED!';
+    },
+
+    updateFlowField() {
+      const goal = { x: this.COLS - 1, y: Math.floor(this.ROWS / 2) };
+      const dist = Array.from({ length: this.ROWS }, () => new Array(this.COLS).fill(Infinity));
+      const queue = [goal];
+      dist[goal.y][goal.x] = 0;
+
+      const dirs = [
+        { x: 0, y: -1, c: 1 }, { x: 1, y: 0, c: 1 }, { x: 0, y: 1, c: 1 }, { x: -1, y: 0, c: 1 },
+        { x: 1, y: -1, c: 1.414 }, { x: 1, y: 1, c: 1.414 }, { x: -1, y: 1, c: 1.414 }, { x: -1, y: -1, c: 1.414 }
+      ];
+
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        for (const d of dirs) {
+          const nx = curr.x + d.x, ny = curr.y + d.y;
+          if (nx >= 0 && nx < this.COLS && ny >= 0 && ny < this.ROWS) {
+            if (d.x !== 0 && d.y !== 0 && (this.grid[curr.y][nx] === 1 || this.grid[ny][curr.x] === 1)) continue;
+            if (this.grid[ny][nx] !== 1 && dist[curr.y][curr.x] + d.c < dist[ny][nx]) {
+              dist[ny][nx] = dist[curr.y][curr.x] + d.c;
+              queue.push({ x: nx, y: ny });
+            }
+          }
+        }
+      }
+
+      for (let r = 0; r < this.ROWS; r++) {
+        for (let c = 0; c < this.COLS; c++) {
+          if (this.grid[r][c] === 1) continue;
+          let minDist = dist[r][c], bestDir = { x: 0, y: 0 };
+          for (const d of dirs) {
+            const nx = c + d.x, ny = r + d.y;
+            if (nx >= 0 && nx < this.COLS && ny >= 0 && ny < this.ROWS) {
+              if (d.x !== 0 && d.y !== 0 && (this.grid[r][nx] === 1 || this.grid[ny][c] === 1)) continue;
+              if (dist[ny][nx] + ((d.x !== 0 && d.y !== 0) ? -0.05 : 0) < minDist) {
+                minDist = dist[ny][nx]; bestDir = { x: d.x, y: d.y };
+              }
+            }
+          }
+          this.flowField[r][c] = bestDir;
+        }
+      }
+    },
+
+    isPathValid() {
+      const start = { x: 0, y: Math.floor(this.ROWS / 2) };
+      const goal = { x: this.COLS - 1, y: Math.floor(this.ROWS / 2) };
+      const visited = Array.from({ length: this.ROWS }, () => new Array(this.COLS).fill(false));
+      const queue = [start];
+      visited[start.y][start.x] = true;
+
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        if (curr.x === goal.x && curr.y === goal.y) return true;
+        const dirs = [{ x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 1, y: -1 }, { x: 1, y: 1 }, { x: -1, y: 1 }, { x: -1, y: -1 }];
+        for (const d of dirs) {
+          const nx = curr.x + d.x, ny = curr.y + d.y;
+          if (nx >= 0 && nx < this.COLS && ny >= 0 && ny < this.ROWS) {
+            if (d.x !== 0 && d.y !== 0 && (this.grid[curr.y][nx] === 1 || this.grid[ny][curr.x] === 1)) continue;
+            if (this.grid[ny][nx] !== 1 && !visited[ny][nx]) {
+              visited[ny][nx] = true; queue.push({ x: nx, y: ny });
+            }
+          }
+        }
+      }
+      return false;
+    },
+
+    updateGoldUI() {
+      document.getElementById('gold-count').textContent = `${this.gold} G`;
+      if (this.selectedTower) this.showUpgradePopup(this.selectedTower);
+    },
+
+    updateProgressBar() {
+      const lifePct = Math.max(0, Math.min(100, (this.life / 20) * 100));
+      document.getElementById('life-bar').style.width = lifePct + '%';
+      document.getElementById('life-text').textContent = `${Math.max(0, this.life)} / 20`;
+
+      if (this.totalAllWaveEnemies > 0) {
+        const gamePct = Math.min(100, Math.floor((this.totalProcessedEnemies / this.totalAllWaveEnemies) * 100));
+        document.getElementById('game-progress-bar').style.width = Math.max(1, gamePct) + '%';
+        document.getElementById('game-progress-text').textContent = gamePct + '%';
+      }
+    },
+
+    spawnEnemy(wave) {
+      if (!this.isRunning || wave.enemiesToSpawn <= 0) return;
+      wave.enemiesToSpawn--;
+
+      const enemy = this.enemyPool.length > 0 ? this.enemyPool.pop() : { sprite: new PIXI.Sprite() };
+      if (!enemy.sprite.anchor.x) enemy.sprite.anchor.set(0.5);
+
+      const isBoss = (wave.waveNumber % 5 === 0 && wave.enemiesToSpawn === 0) || (wave.waveNumber >= 10 && Math.random() < 0.04);
+      const hp = isBoss ? wave.maxHp * 1.5 : Math.floor(wave.minHp + Math.random() * (wave.maxHp * 0.45 - wave.minHp));
+
+      // 初期防御力の決定
+      const initialDef = isBoss ? wave.maxDef * 1.5 : (Math.random() < 0.4 ? Math.floor(10 + wave.waveNumber * 1.2) : 0);
+
+      // スピードの判定（早い敵）
+      const baseSpd = isBoss ? wave.minSpeed : (initialDef > 0 ? wave.minSpeed * 0.75 : wave.minSpeed + Math.random() * (wave.maxSpeed - wave.minSpeed));
+      const isFast = baseSpd > (wave.minSpeed + wave.maxSpeed) * 0.65;
+
+      enemy.maxHp = hp;
+      enemy.hp = hp;
+      enemy.initialDef = initialDef;
+      enemy.def = initialDef;
+      enemy.baseSpeed = baseSpd;
+      enemy.speed = baseSpd;
+      enemy.initialSpeed = baseSpd;
+      enemy.isFast = isFast;
+
+      enemy.slowTimer = 0;
+      enemy.slowFactor = 1.0;
+      enemy.isBoss = isBoss;
+      enemy.waveRef = wave;
+
+      const baseReward = Math.max(1, Math.floor((12 + hp * 0.15 + initialDef * 0.8) * 0.1));
+      enemy.rewardGold = isBoss ? Math.floor((baseReward * 4.5 + 200) * 0.1) : baseReward;
+
+      this.updateEnemyVisual(enemy, wave.maxHp);
+      enemy.x = 0 * this.TILE_SIZE + this.TILE_SIZE / 2 + (Math.random() - 0.5) * 20;
+      enemy.y = Math.floor(this.ROWS / 2) * this.TILE_SIZE + this.TILE_SIZE / 2 + (Math.random() - 0.5) * 20;
+      enemy.sprite.x = enemy.x; enemy.sprite.y = enemy.y;
+
+      this.enemyContainer.addChild(enemy.sprite);
+      this.enemies.push(enemy);
+    },
+
+    updateEnemyVisual(enemy, maxHpRef) {
+      if (!this.app || !this.app.renderer) return;
+      const ratio = Math.max(0.05, Math.min(1.0, enemy.hp / maxHpRef));
+      const radius = Math.min(14, Math.max(4, Math.round(4 + ratio * 10)));
+
+      // デバフ状態の判定
+      const isSlowed = enemy.slowTimer > 0;
+      const isShredded = enemy.initialDef > 0 && enemy.def < enemy.initialDef;
+
+      let rgb = [200, 40, 40]; // デフォルト赤
+      let colorKey = 'default_red';
+
+      if (isSlowed) {
+        // スピード低下デバフ中（水色）
+        rgb = [50, 180, 255];
+        colorKey = 'debuffed_slow';
+      } else if (isShredded) {
+        // 防御力低下デバフ中（オレンジ）
+        rgb = [255, 140, 0];
+        colorKey = 'debuffed_shredded';
+      } else {
+        // デバフなしの通常時の個性カラー
+        if (enemy.isFast) {
+          rgb = [230, 40, 40]; // 早い敵 = 赤
+          colorKey = 'trait_fast';
+        } else if (enemy.initialDef > 0) {
+          rgb = [240, 210, 20]; // 防御が高い敵 = 黄色
+          colorKey = 'trait_armor';
+        } else {
+          rgb = [200, 40, 40]; // 通常 = 赤
+          colorKey = 'trait_normal';
+        }
+      }
+
+      const key = `${radius}_${colorKey}`;
+
+      if (!this.textureCache.has(key)) {
+        const gfx = new PIXI.Graphics();
+        gfx.beginFill((rgb[0] << 16) | (rgb[1] << 8) | rgb[2]);
+        gfx.drawCircle(radius, radius, radius);
+        gfx.endFill();
+        this.textureCache.set(key, this.app.renderer.generateTexture(gfx));
+      }
+
+      const tex = this.textureCache.get(key);
+      if (tex && enemy.sprite && enemy.sprite.texture !== tex) {
+        enemy.sprite.texture = tex;
+      }
+    },
+
+    recycleEnemy(e, i) {
+      if (e.sprite && e.sprite.parent) {
+        this.enemyContainer.removeChild(e.sprite);
+      }
+      this.enemyPool.push(e);
+      this.enemies.splice(i, 1);
+      this.totalProcessedEnemies++;
+      this.updateProgressBar();
+    },
+
+    fireBullet(tower, target) {
+      if (!this.bulletTexture) return;
+      const bullet = this.bulletPool.length > 0 ? this.bulletPool.pop() : { sprite: new PIXI.Sprite(this.bulletTexture) };
+      if (!bullet.sprite.anchor.x) bullet.sprite.anchor.set(0.5);
+      bullet.sprite.texture = this.bulletTexture;
+
+      bullet.x = tower.x; bullet.y = tower.y;
+      bullet.sprite.x = bullet.x; bullet.sprite.y = bullet.y;
+      bullet.target = target; bullet.speed = 3.6; bullet.damage = tower.damage;
+      bullet.towerType = tower.type;
+
+      // 防御低下砲台、スピード低下砲台の効果値を設定
+      if (tower.type === 'shredder') bullet.shredAmount = 5 + tower.level * 3;
+      else bullet.shredAmount = 0;
+
+      if (tower.type === 'slow') bullet.slowPower = 0.3 + tower.level * 0.08;
+      else bullet.slowPower = 0;
+
+      bullet.splashRadius = tower.type === 'aoe_splash' ? (40 + tower.level * 10) : 18;
+
+      this.bulletContainer.addChild(bullet.sprite);
+      this.bullets.push(bullet);
+      SoundSystem.shoot();
+    },
+
+    recycleBullet(b, i) {
+      if (b.sprite && b.sprite.parent) {
+        this.bulletContainer.removeChild(b.sprite);
+      }
+      this.bulletPool.push(b);
+      this.bullets.splice(i, 1);
+    },
+
+    applyHit(target, type, baseDmg, shred, slow) {
+      if (shred > 0 && target.def > 0) {
+        target.def = Math.max(0, target.def - shred);
+      }
+      if (slow > 0) {
+        target.slowTimer = 90;
+        target.slowFactor = 1.0 - slow;
+      }
+
+      if (type === 'half_hp') {
+        if (target.hp > 1) target.hp = Math.max(1, target.hp - Math.floor(target.hp * (target.isBoss ? 0.4 : 0.5)));
+      } else {
+        const effDmg = target.def <= 0 ? baseDmg : (type === 'heavy' ? Math.floor(baseDmg * 1.3) : Math.max(1, baseDmg - target.def));
+        target.hp -= effDmg;
+      }
+
+      // 被弾時・デバフ付与時に即時更新
+      this.updateEnemyVisual(target, target.waveRef.maxHp);
+
+      if (target.hp <= 0) {
+        const i = this.enemies.indexOf(target);
+        if (i !== -1) {
+          SoundSystem.defeat(target.isBoss);
+          this.killCount += (target.isBoss ? 5 : 1);
+          this.gold += target.rewardGold;
+          this.updateGoldUI();
+          this.recycleEnemy(target, i);
+        }
+      }
+    },
+
+    placeTower(gx, gy) {
+      if (this.gold < 50 || (gx === 0 && gy === Math.floor(this.ROWS / 2)) || (gx === this.COLS - 1 && gy === Math.floor(this.ROWS / 2))) return;
+      if (this.grid[gy][gx] === 1) return;
+
+      this.grid[gy][gx] = 1;
+      if (!this.isPathValid()) { this.grid[gy][gx] = 0; return; }
+
+      this.gold -= 50;
+      this.updateGoldUI();
+      this.updateFlowField();
+
+      const container = new PIXI.Container();
+      container.x = gx * this.TILE_SIZE + this.TILE_SIZE / 2;
+      container.y = gy * this.TILE_SIZE + this.TILE_SIZE / 2;
+      this.towerContainer.addChild(container);
+
+      const tower = {
+        gx, gy, x: container.x, y: container.y, container,
+        range: 95, cooldown: 0, fireRate: 15, damage: 12 + Math.floor(this.currentWave * 1.5),
+        shredAmount: 0, slowPower: 0, type: 'normal', level: 1, totalSpentGold: 50
+      };
+
+      this.updateTowerGraphics(tower);
+      this.towers.push(tower);
+      SoundSystem.upgrade();
+    },
+
+    updateTowerGraphics(tower) {
+      tower.container.removeChildren();
+      const baseGfx = new PIXI.Graphics();
+      const glow = { heavy: 0xff3355, shredder: 0xff2222, rapid: 0x00ffff, range: 0x00ff88, aoe_aura: 0xcc66ff, aoe_splash: 0xff9933, slow: 0x33ccff, half_hp: 0xff33cc }[tower.type] || 0x00ffcc;
+
+      baseGfx.beginFill(tower.level >= 3 ? 0x33334a : 0x2a2a35);
+      baseGfx.lineStyle(tower.level >= 3 ? 2 : 1.5, tower.level >= 3 ? glow : 0x444455, 1);
+      baseGfx.drawRoundedRect(-this.TILE_SIZE / 2 + 2, -this.TILE_SIZE / 2 + 2, this.TILE_SIZE - 4, this.TILE_SIZE - 4, 4);
+      baseGfx.endFill();
+      tower.container.addChild(baseGfx);
+
+      const centerCircle = new PIXI.Graphics();
+      centerCircle.beginFill(0x3a3a4f);
+      centerCircle.lineStyle(1.5, glow, 1);
+      centerCircle.drawCircle(0, 0, 7);
+      centerCircle.endFill();
+      tower.container.addChild(centerCircle);
+
+      const turretContainer = new PIXI.Container();
+      const barrel = new PIXI.Graphics();
+      barrel.beginFill(0x9999bb);
+      barrel.lineStyle(1, 0xffffff, 0.8);
+      barrel.drawRect(0, -3, this.TILE_SIZE / 2 - 2 + tower.level * 1.5, 6);
+      barrel.endFill();
+      turretContainer.addChild(barrel);
+
+      tower.container.addChild(turretContainer);
+      tower.turretContainer = turretContainer;
+    },
+
+    getRangeIncrementPerLevel(type) {
+      if (type === 'range') return 20;       // 大
+      if (type === 'rapid') return 12;       // 中
+      if (['aoe_splash', 'shredder', 'slow'].includes(type)) return 6; // 小
+      return 10;                             // 標準
+    },
+
+    showUpgradePopup(tower) {
+      this.selectedTower = tower;
+      this.drawRangeGuides(tower.range, tower.range);
+      const popup = document.getElementById('upgrade-popup');
+      const modeRule = this.MODES[this.currentMode];
+
+      const evolveOptionsContainer = document.getElementById('popup-evolve-options');
+      const evolveButtons = evolveOptionsContainer.querySelectorAll('.upgrade-btn');
+
+      if (tower.type === 'normal') {
+        if (modeRule.allowEvolve) {
+          evolveOptionsContainer.style.display = 'flex';
+          evolveButtons.forEach(btn => {
+            const type = btn.getAttribute('data-type');
+            if (modeRule.allowedTypes.includes(type)) {
+              btn.style.display = 'flex';
+            } else {
+              btn.style.display = 'none';
+            }
+          });
+          document.getElementById('upgrade-popup-title').textContent = "砲台進化を選択";
+        } else {
+          evolveOptionsContainer.style.display = 'none';
+          document.getElementById('upgrade-popup-title').textContent = "進化不可";
+        }
+        document.getElementById('popup-levelup-btn').style.display = 'none';
+        document.getElementById('popup-maxlevel-btn').style.display = 'none';
+      } else {
+        evolveOptionsContainer.style.display = 'none';
+        document.getElementById('popup-levelup-btn').style.display = modeRule.maxLevel > 1 ? 'flex' : 'none';
+        document.getElementById('popup-maxlevel-btn').style.display = modeRule.maxLevel > 1 ? 'flex' : 'none';
+        document.getElementById('upgrade-popup-title').textContent = `砲台 (Lv ${tower.level}/${modeRule.maxLevel})`;
+        document.getElementById('levelup-cost').textContent = `${50 * tower.level} G`;
+      }
+      document.getElementById('sell-refund').textContent = `+${tower.totalSpentGold} G`;
+
+      popup.style.display = 'flex';
+      const containerRect = document.getElementById('game-container').getBoundingClientRect();
+      const popupWidth = 185;
+      const popupHeight = 280;
+
+      let leftPos = tower.x + 20;
+      let topPos = tower.y - 70;
+
+      if (leftPos + popupWidth > containerRect.width) {
+        leftPos = tower.x - popupWidth - 10;
+      }
+      if (topPos + popupHeight > containerRect.height) {
+        topPos = containerRect.height - popupHeight - 10;
+      }
+      if (topPos < 5) topPos = 5;
+
+      popup.style.left = `${Math.max(5, leftPos)}px`;
+      popup.style.top = `${topPos}px`;
+    },
+
+    hideUpgradePopup() {
+      this.rangeGuideContainer.removeChildren();
+      document.getElementById('upgrade-popup').style.display = 'none';
+      this.selectedTower = null;
+    },
+
+    drawRangeGuides(currentRange, previewRange) {
+      this.rangeGuideContainer.removeChildren();
+      if (!this.selectedTower) return;
+      const t = this.selectedTower;
+
+      const curGfx = new PIXI.Graphics();
+      curGfx.lineStyle(1.5, 0xffcc00, 0.7);
+      curGfx.beginFill(0xffcc00, 0.04);
+      curGfx.drawCircle(t.x, t.y, currentRange);
+      curGfx.endFill();
+      this.rangeGuideContainer.addChild(curGfx);
+
+      if (currentRange !== previewRange) {
+        const prevGfx = new PIXI.Graphics();
+        prevGfx.lineStyle(2, 0x00ffcc, 0.85);
+        prevGfx.beginFill(0x00ffcc, 0.08);
+        prevGfx.drawCircle(t.x, t.y, previewRange);
+        prevGfx.endFill();
+        this.rangeGuideContainer.addChild(prevGfx);
+      }
+    },
+
+    drawGrid() {
+      this.gridContainer.removeChildren();
+      const gfx = new PIXI.Graphics();
+      gfx.lineStyle(1, 0x333345, 0.9);
+      for (let r = 0; r <= this.ROWS; r++) { gfx.moveTo(0, r * this.TILE_SIZE); gfx.lineTo(this.COLS * this.TILE_SIZE, r * this.TILE_SIZE); }
+      for (let c = 0; c <= this.COLS; c++) { gfx.moveTo(c * this.TILE_SIZE, 0); gfx.lineTo(c * this.TILE_SIZE, this.ROWS * this.TILE_SIZE); }
+
+      const startPixelX = 0 * this.TILE_SIZE + this.TILE_SIZE / 2;
+      const startPixelY = Math.floor(this.ROWS / 2) * this.TILE_SIZE + this.TILE_SIZE / 2;
+
+      gfx.beginFill(0x00ff88, 0.15);
+      gfx.drawCircle(startPixelX, startPixelY, this.TILE_SIZE * 2.5);
+      gfx.endFill();
+
+      gfx.beginFill(0x00ff88, 0.4);
+      gfx.drawRect(0 * this.TILE_SIZE + 1, Math.floor(this.ROWS / 2) * this.TILE_SIZE + 1, this.TILE_SIZE - 2, this.TILE_SIZE - 2);
+      gfx.endFill();
+
+      gfx.beginFill(0xff3300, 0.4);
+      gfx.drawRect((this.COLS - 1) * this.TILE_SIZE + 1, Math.floor(this.ROWS / 2) * this.TILE_SIZE + 1, this.TILE_SIZE - 2, this.TILE_SIZE - 2);
+      gfx.endFill();
+
+      this.gridContainer.addChild(gfx);
+    }
+  };
+
+  document.getElementById('next-wave-btn').addEventListener('click', () => {
+    SoundSystem.init();
+    GameApp.hideUpgradePopup();
+    if (GameApp.isRunning && GameApp.life > 0 && GameApp.currentWave <= GameApp.maxWaveConfig && !GameApp.isGameCleared) {
+      const waveNum = GameApp.currentWave;
+      const count = Math.floor((30 + Math.pow(waveNum, 0.8) * 2.2) * 10);
+      GameApp.activeWaves.push({
+        waveNumber: waveNum, enemiesToSpawn: count, totalEnemies: count,
+        minHp: Math.floor(8 + waveNum * 1.5), maxHp: Math.floor(18 + waveNum * 6 + Math.pow(waveNum, 1.2) * 0.8),
+        minSpeed: Math.min(1.2, 0.45 + waveNum * 0.005), maxSpeed: Math.min(2.0, 0.85 + waveNum * 0.01),
+        maxDef: Math.floor(waveNum * 0.25)
+      });
+      GameApp.totalAllWaveEnemies += count;
+      SoundSystem.waveStart();
+      GameApp.currentWave++;
+      document.getElementById('wave-count').textContent = Math.min(GameApp.maxWaveConfig, GameApp.currentWave);
+    }
+  });
+
+  document.getElementById('home-return-btn').addEventListener('click', () => GameApp.returnHome());
+
+  document.querySelectorAll('.upgrade-btn').forEach(btn => {
+    btn.addEventListener('mouseenter', () => {
+      if (!GameApp.selectedTower) return;
+      const type = btn.getAttribute('data-type');
+      const t = GameApp.selectedTower;
+      const curRange = t.range;
+      let previewRange = curRange;
+
+      if (type === 'range') {
+        previewRange = 145;
+      } else if (type === 'heavy') {
+        previewRange = 85;
+      } else if (type === 'aoe_aura') {
+        previewRange = 75;
+      } else if (type === 'levelup') {
+        const inc = GameApp.getRangeIncrementPerLevel(t.type);
+        previewRange = curRange + inc;
+      } else if (type === 'maxlevel') {
+        const maxLvl = GameApp.MODES[GameApp.currentMode].maxLevel;
+        const levelsToAdd = maxLvl - t.level;
+        const inc = GameApp.getRangeIncrementPerLevel(t.type);
+        previewRange = curRange + (levelsToAdd * inc);
+      }
+
+      GameApp.drawRangeGuides(curRange, previewRange);
+    });
+
+    btn.addEventListener('mouseleave', () => {
+      if (!GameApp.selectedTower) return;
+      GameApp.drawRangeGuides(GameApp.selectedTower.range, GameApp.selectedTower.range);
+    });
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const type = btn.getAttribute('data-type');
+      if (!GameApp.selectedTower) return;
+      const t = GameApp.selectedTower;
+      const modeRule = GameApp.MODES[GameApp.currentMode];
+
+      if (type === 'sell') {
+        GameApp.gold += t.totalSpentGold;
+        GameApp.grid[t.gy][t.gx] = 0;
+        GameApp.towerContainer.removeChild(t.container);
+        GameApp.towers.splice(GameApp.towers.indexOf(t), 1);
+        GameApp.updateFlowField();
+        SoundSystem.sell();
+        GameApp.hideUpgradePopup();
+        GameApp.updateGoldUI();
+      } else if (type === 'levelup') {
+        const cost = 50 * t.level;
+        if (GameApp.gold >= cost && t.level < modeRule.maxLevel) {
+          GameApp.gold -= cost; t.totalSpentGold += cost; t.level++;
+          t.range += GameApp.getRangeIncrementPerLevel(t.type);
+          SoundSystem.upgrade();
+          GameApp.updateTowerGraphics(t);
+          GameApp.updateGoldUI();
+          GameApp.showUpgradePopup(t);
+        }
+      } else if (type === 'maxlevel') {
+        let totalCost = 0;
+        let tempLevel = t.level;
+        while (tempLevel < modeRule.maxLevel) {
+          totalCost += 50 * tempLevel;
+          tempLevel++;
+        }
+        if (GameApp.gold >= totalCost && t.level < modeRule.maxLevel) {
+          const levelsGained = modeRule.maxLevel - t.level;
+          GameApp.gold -= totalCost;
+          t.totalSpentGold += totalCost;
+          t.level = modeRule.maxLevel;
+          t.range += levelsGained * GameApp.getRangeIncrementPerLevel(t.type);
+          SoundSystem.upgrade();
+          GameApp.updateTowerGraphics(t);
+          GameApp.updateGoldUI();
+          GameApp.showUpgradePopup(t);
+        }
+      } else {
+        if (GameApp.gold >= 80) {
+          GameApp.gold -= 80; t.totalSpentGold += 80; t.type = type; t.level = 1;
+          if (type === 'range') t.range = 145;
+          else if (type === 'heavy') t.range = 85;
+          else if (type === 'aoe_aura') t.range = 75;
+          SoundSystem.upgrade();
+          GameApp.updateTowerGraphics(t);
+          GameApp.updateGoldUI();
+          GameApp.showUpgradePopup(t);
+        }
+      }
+    });
+  });
+</script>
+</body>
+</html>
