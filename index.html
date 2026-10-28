@@ -167,6 +167,7 @@
             border-radius: 6px;
             overflow: hidden;
             position: relative;
+            margin: 0 auto;
         }
         #announcement {
             position: absolute;
@@ -308,23 +309,23 @@
     </div>
     <div class="mode-select-container">
         <div class="mode-card tutorial" onclick="GameApp.start('tutorial')">
-            <div class="mode-info"><h3>🌱 チュートリアル</h3><p>初期砲台のみ配置可能 / 進化・強化なし (全5ウェーブ)</p></div>
+            <div class="mode-info"><h3>🌱 チュートリアル</h3><p>マップ: 12×10 (ズーム表示) / 進化なし (全5ウェーブ)</p></div>
             <button class="play-btn">開始</button>
         </div>
         <div class="mode-card training" onclick="GameApp.start('training')">
-            <div class="mode-info"><h3>🎯 トレーニング</h3><p>攻撃・射程・自分中心範囲型のみ (全10ウェーブ)</p></div>
+            <div class="mode-info"><h3>🎯 トレーニング</h3><p>マップ: 14×11 (ズーム表示) / 基本進化 (全10ウェーブ)</p></div>
             <button class="play-btn">開始</button>
         </div>
         <div class="mode-card easy" onclick="GameApp.start('easy')">
-            <div class="mode-info"><h3>⭐ イージー</h3><p>デバフ＆HP半減なし・Lv3まで解放 (全20ウェーブ)</p></div>
+            <div class="mode-info"><h3>⭐ イージー</h3><p>マップ: 16×12 (ズーム表示) / Lv3まで (全20ウェーブ)</p></div>
             <button class="play-btn">開始</button>
         </div>
         <div class="mode-card normal" onclick="GameApp.start('normal')">
-            <div class="mode-info"><h3>🔥🔥 ノーマル</h3><p>全進化解放・最大レベルLv5 (全50ウェーブ)</p></div>
+            <div class="mode-info"><h3>🔥🔥 ノーマル</h3><p>マップ: 18×14 (ズーム表示) / Lv5まで (全50ウェーブ)</p></div>
             <button class="play-btn">開始</button>
         </div>
         <div class="mode-card hard" onclick="GameApp.start('hard')">
-            <div class="mode-info"><h3>💀 ハード</h3><p>全進化解放・高難易度エンドレス (全100ウェーブ)</p></div>
+            <div class="mode-info"><h3>💀 ハード</h3><p>マップ: 20×15 (標準) / フルサイズ (全100ウェーブ)</p></div>
             <button class="play-btn">開始</button>
         </div>
     </div>
@@ -485,13 +486,16 @@
   };
 
   const GameApp = {
+    BASE_WIDTH: 560,
+    BASE_HEIGHT: 420,
     COLS: 20, ROWS: 15, TILE_SIZE: 28,
+    scaleX: 1, scaleY: 1,
     MODES: {
-      tutorial: { name: 'チュートリアル', maxWave: 5, allowEvolve: false, maxLevel: 1, allowedTypes: [] },
-      training: { name: 'トレーニング', maxWave: 10, allowEvolve: true, maxLevel: 1, allowedTypes: ['heavy', 'range', 'aoe_aura'] },
-      easy:     { name: 'イージー',     maxWave: 20, allowEvolve: true, maxLevel: 3, allowedTypes: ['heavy', 'range', 'aoe_aura', 'rapid', 'aoe_splash'] },
-      normal:   { name: 'ノーマル',     maxWave: 50, allowEvolve: true, maxLevel: 5, allowedTypes: ['heavy', 'shredder', 'rapid', 'range', 'aoe_aura', 'aoe_splash', 'slow', 'half_hp'] },
-      hard:     { name: 'ハード',       maxWave: 100, allowEvolve: true, maxLevel: 5, allowedTypes: ['heavy', 'shredder', 'rapid', 'range', 'aoe_aura', 'aoe_splash', 'slow', 'half_hp'] }
+      tutorial: { name: 'チュートリアル', cols: 12, rows: 10, maxWave: 5, allowEvolve: false, maxLevel: 1, allowedTypes: [] },
+      training: { name: 'トレーニング', cols: 14, rows: 11, maxWave: 10, allowEvolve: true, maxLevel: 1, allowedTypes: ['heavy', 'range', 'aoe_aura'] },
+      easy:     { name: 'イージー',     cols: 16, rows: 12, maxWave: 20, allowEvolve: true, maxLevel: 3, allowedTypes: ['heavy', 'range', 'aoe_aura', 'rapid', 'aoe_splash'] },
+      normal:   { name: 'ノーマル',     cols: 18, rows: 14, maxWave: 50, allowEvolve: true, maxLevel: 5, allowedTypes: ['heavy', 'shredder', 'rapid', 'range', 'aoe_aura', 'aoe_splash', 'slow', 'half_hp'] },
+      hard:     { name: 'ハード',       cols: 20, rows: 15, maxWave: 100, allowEvolve: true, maxLevel: 5, allowedTypes: ['heavy', 'shredder', 'rapid', 'range', 'aoe_aura', 'aoe_splash', 'slow', 'half_hp'] }
     },
     currentMode: 'normal',
     maxWaveConfig: 100,
@@ -520,14 +524,21 @@
     start(modeKey) {
       SoundSystem.init();
       this.currentMode = modeKey;
-      this.maxWaveConfig = this.MODES[modeKey].maxWave;
+      const modeConfig = this.MODES[modeKey];
+      this.COLS = modeConfig.cols;
+      this.ROWS = modeConfig.rows;
+      this.maxWaveConfig = modeConfig.maxWave;
+
+      // 画面全体を固定解像度(560x420)に合わせて拡大スケーリングする
+      this.scaleX = this.BASE_WIDTH / (this.COLS * this.TILE_SIZE);
+      this.scaleY = this.BASE_HEIGHT / (this.ROWS * this.TILE_SIZE);
 
       document.getElementById('home-screen').style.display = 'none';
       document.getElementById('victory-modal').style.display = 'none';
       document.getElementById('game-view').style.display = 'flex';
 
       document.getElementById('max-wave-text').textContent = this.maxWaveConfig;
-      document.getElementById('progress-mode-title').textContent = `${this.MODES[modeKey].name} 進行度`;
+      document.getElementById('progress-mode-title').textContent = `${modeConfig.name} 進行度`;
 
       this.initInstance();
     },
@@ -582,14 +593,17 @@
       this.grid = Array.from({ length: this.ROWS }, () => new Array(this.COLS).fill(0));
       this.flowField = Array.from({ length: this.ROWS }, () => new Array(this.COLS).fill({ x: 0, y: 0 }));
 
-      const width = this.COLS * this.TILE_SIZE;
-      const height = this.ROWS * this.TILE_SIZE;
-
       this.app = new PIXI.Application({
-        width, height, backgroundColor: 0x111116,
-        resolution: window.devicePixelRatio || 1, autoDensity: true
+        width: this.BASE_WIDTH,
+        height: this.BASE_HEIGHT,
+        backgroundColor: 0x111116,
+        resolution: window.devicePixelRatio || 1,
+        autoDensity: true
       });
       container.appendChild(this.app.view);
+
+      // ステージ全体にスケーリングを適用
+      this.app.stage.scale.set(this.scaleX, this.scaleY);
 
       this.gridContainer = new PIXI.Container();
       this.rangeGuideContainer = new PIXI.Container();
@@ -622,8 +636,13 @@
         if (!this.isRunning) return;
         SoundSystem.init();
         const rect = this.app.view.getBoundingClientRect();
-        const gx = Math.floor((e.clientX - rect.left) / this.TILE_SIZE);
-        const gy = Math.floor((e.clientY - rect.top) / this.TILE_SIZE);
+
+        // 拡大スケーリング分を逆算して正しいグリッド位置を取得する
+        const clickX = (e.clientX - rect.left) / this.scaleX;
+        const clickY = (e.clientY - rect.top) / this.scaleY;
+
+        const gx = Math.floor(clickX / this.TILE_SIZE);
+        const gy = Math.floor(clickY / this.TILE_SIZE);
 
         if (gx >= 0 && gx < this.COLS && gy >= 0 && gy < this.ROWS) {
           const existing = this.towers.find(t => t.gx === gx && t.gy === gy);
@@ -775,8 +794,8 @@
         if (Math.random() < 0.5) gfx.drawRect(-4, -4, 8, 8); else gfx.drawCircle(0, 0, 5);
         gfx.endFill();
         const p = {
-          gfx, x: this.app.screen.width / 2 + (Math.random() - 0.5) * 80,
-          y: this.app.screen.height / 2 + (Math.random() - 0.5) * 80,
+          gfx, x: (this.COLS * this.TILE_SIZE) / 2 + (Math.random() - 0.5) * 80,
+          y: (this.ROWS * this.TILE_SIZE) / 2 + (Math.random() - 0.5) * 80,
           vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 12 - 4,
           gravity: 0.2, rotation: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.2, alpha: 1.0
         };
@@ -1150,11 +1169,15 @@
       const popupWidth = 185;
       const popupHeight = 280;
 
-      let leftPos = tower.x + 20;
-      let topPos = tower.y - 70;
+      // 拡大率（scaleX, scaleY）を考慮したスクリーン座標の計算
+      const scaledTowerX = tower.x * this.scaleX;
+      const scaledTowerY = tower.y * this.scaleY;
+
+      let leftPos = scaledTowerX + 20;
+      let topPos = scaledTowerY - 70;
 
       if (leftPos + popupWidth > containerRect.width) {
-        leftPos = tower.x - popupWidth - 10;
+        leftPos = scaledTowerX - popupWidth - 10;
       }
       if (topPos + popupHeight > containerRect.height) {
         topPos = containerRect.height - popupHeight - 10;
@@ -1177,7 +1200,7 @@
       const t = this.selectedTower;
 
       const curGfx = new PIXI.Graphics();
-      curGfx.lineStyle(1.5, 0xffcc00, 0.7);
+      curGfx.lineStyle(1.5 / this.scaleX, 0xffcc00, 0.7);
       curGfx.beginFill(0xffcc00, 0.04);
       curGfx.drawCircle(t.x, t.y, currentRange);
       curGfx.endFill();
@@ -1185,7 +1208,7 @@
 
       if (currentRange !== previewRange) {
         const prevGfx = new PIXI.Graphics();
-        prevGfx.lineStyle(2, 0x00ffcc, 0.85);
+        prevGfx.lineStyle(2 / this.scaleX, 0x00ffcc, 0.85);
         prevGfx.beginFill(0x00ffcc, 0.08);
         prevGfx.drawCircle(t.x, t.y, previewRange);
         prevGfx.endFill();
@@ -1196,7 +1219,7 @@
     drawGrid() {
       this.gridContainer.removeChildren();
       const gfx = new PIXI.Graphics();
-      gfx.lineStyle(1, 0x333345, 0.9);
+      gfx.lineStyle(1 / this.scaleX, 0x333345, 0.9);
       for (let r = 0; r <= this.ROWS; r++) { gfx.moveTo(0, r * this.TILE_SIZE); gfx.lineTo(this.COLS * this.TILE_SIZE, r * this.TILE_SIZE); }
       for (let c = 0; c <= this.COLS; c++) { gfx.moveTo(c * this.TILE_SIZE, 0); gfx.lineTo(c * this.TILE_SIZE, this.ROWS * this.TILE_SIZE); }
 
