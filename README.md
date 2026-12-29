@@ -20,6 +20,12 @@ npm start
 PORT=3000 npm start
 ```
 
+WindowsのPowerShellでは、次のように指定します。
+
+```powershell
+$env:PORT=3000; npm start
+```
+
 ## ビルドと公開
 
 ```sh
