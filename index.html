@@ -210,6 +210,21 @@
         button:disabled { background-color: #444; color: #888; cursor: not-allowed; transform: none; }
         #home-return-btn { background-color: #333344; color: #aaa; border: 1px solid #555; }
         #home-return-btn:hover { background-color: #444455; color: #fff; }
+        #control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            font-size: 11px;
+        }
+        #control-bar button[aria-pressed="true"] {
+            background-color: #ffcc00;
+            color: #000;
+        }
+        #operation-hint {
+            color: #aee9ff;
+            min-height: 1.2em;
+        }
 
         #game-container {
             width: 100%;
@@ -432,6 +447,12 @@
             <div>残り: <span id="enemy-count" style="color: #00ffcc; font-weight: bold;">0</span></div>
             <div>撃破: <span id="kill-count" style="color: #ff3366; font-weight: bold;">0</span></div>
         </div>
+        <div id="control-bar">
+            <button id="pause-btn" type="button" aria-pressed="false">⏸ 一時停止</button>
+            <button id="speed-btn" type="button">▶ 速度 1x</button>
+            <button id="auto-wave-btn" type="button" aria-pressed="false">自動で次のフェーズ: OFF</button>
+            <span id="operation-hint" aria-live="polite">空きマスをクリックして砲台を配置（50G）</span>
+        </div>
         <div class="bar-wrapper">
             <div class="bar-label"><span>ライフ残量</span><span id="life-text">20 / 20</span></div>
             <div class="progress-bar-container"><div id="life-bar"></div></div>
@@ -481,7 +502,7 @@
             </button>
         </div>
     </div>
-    <div class="info">💰 売却時は費やした全額が <span>100%満額返金</span> されます！</div>
+    <div class="info">💰 売却時は費やした全額が <span>100%満額返金</span> されます！<br>操作: Space=一時停止 / F=速度切替 / N=次のフェーズ / Esc=ポップアップを閉じる / Shift+ドラッグ=連続配置</div>
 </div>
 
 <script>
@@ -591,6 +612,11 @@
     maxWaveConfig: 100,
     app: null,
     isRunning: false,
+    isPaused: false,
+    gameSpeed: 1,
+    autoNextWave: false,
+    isPointerDown: false,
+    lastPlacedCell: null,
     life: 20,
     gold: 500,
     currentWave: 1,
@@ -653,6 +679,59 @@
       document.getElementById('home-screen').style.display = 'flex';
     },
 
+    setOperationHint(message) {
+      document.getElementById('operation-hint').textContent = message;
+    },
+
+    updateControlButtons() {
+      const pauseBtn = document.getElementById('pause-btn');
+      pauseBtn.textContent = this.isPaused ? '▶ 再開' : '⏸ 一時停止';
+      pauseBtn.setAttribute('aria-pressed', String(this.isPaused));
+      document.getElementById('speed-btn').textContent = `⏩ 速度 ${this.gameSpeed}x`;
+      const autoBtn = document.getElementById('auto-wave-btn');
+      autoBtn.textContent = `自動で次のフェーズ: ${this.autoNextWave ? 'ON' : 'OFF'}`;
+      autoBtn.setAttribute('aria-pressed', String(this.autoNextWave));
+    },
+
+    togglePause() {
+      if (!this.isRunning || this.life <= 0 || this.isGameCleared) return;
+      this.isPaused = !this.isPaused;
+      this.updateControlButtons();
+      this.setOperationHint(this.isPaused ? '一時停止中です。配置や進化はできます' : '再開しました');
+    },
+
+    cycleSpeed() {
+      this.gameSpeed = this.gameSpeed >= 3 ? 1 : this.gameSpeed + 1;
+      this.updateControlButtons();
+      this.setOperationHint(`ゲーム速度を ${this.gameSpeed}x にしました`);
+    },
+
+    toggleAutoNextWave() {
+      this.autoNextWave = !this.autoNextWave;
+      this.updateControlButtons();
+      this.setOperationHint(this.autoNextWave ? '敵がいなくなると自動で次のフェーズを開始します' : '自動開始をOFFにしました');
+    },
+
+    startNextWave() {
+      SoundSystem.init();
+      this.hideUpgradePopup();
+      if (!this.isRunning || this.life <= 0 || this.currentWave > this.maxWaveConfig || this.isGameCleared) return false;
+      const waveNum = this.currentWave;
+      const count = Math.floor((30 + Math.pow(waveNum, 0.8) * 2.2) * 10);
+      this.activeWaves.push({
+        waveNumber: waveNum, enemiesToSpawn: count, totalEnemies: count,
+        minHp: Math.floor(8 + waveNum * 1.5), maxHp: Math.floor(18 + waveNum * 6 + Math.pow(waveNum, 1.2) * 0.8),
+        minSpeed: Math.min(1.2, 0.45 + waveNum * 0.005), maxSpeed: Math.min(2.0, 0.85 + waveNum * 0.01),
+        maxDef: Math.floor(waveNum * 0.25)
+      });
+      this.totalAllWaveEnemies += count;
+      SoundSystem.waveStart();
+      this.currentWave++;
+      document.getElementById('wave-count').textContent = Math.min(this.maxWaveConfig, this.currentWave);
+      this.setOperationHint(`フェーズ ${waveNum} を開始しました`);
+      return true;
+    },
+
     initInstance() {
       this.isRunning = false;
       if (this.app) {
@@ -678,6 +757,11 @@
       this.bullets = []; this.bulletPool = [];
       this.towers = []; this.victoryParticles = [];
       this.selectedTower = null;
+      this.isPaused = false;
+      this.isPointerDown = false;
+      this.lastPlacedCell = null;
+      this.updateControlButtons();
+      this.setOperationHint('空きマスをクリックして砲台を配置（50G）');
       this.textureCache.clear();
 
       this.grid = Array.from({ length: this.ROWS }, () => new Array(this.COLS).fill(0));
@@ -696,6 +780,7 @@
       this.app.stage.scale.set(this.scaleX, this.scaleY);
 
       this.gridContainer = new PIXI.Container();
+      this.previewContainer = new PIXI.Container();
       this.rangeGuideContainer = new PIXI.Container();
       this.towerContainer = new PIXI.Container();
       this.enemyContainer = new PIXI.Container();
@@ -704,6 +789,7 @@
 
       this.app.stage.addChild(
         this.gridContainer,
+        this.previewContainer,
         this.rangeGuideContainer,
         this.towerContainer,
         this.enemyContainer,
@@ -722,17 +808,74 @@
       nextBtn.textContent = '次のフェーズ';
       document.getElementById('wave-count').textContent = '1';
 
-      this.app.view.addEventListener('pointerdown', (e) => {
-        if (!this.isRunning) return;
-        SoundSystem.init();
+      const getCell = (e) => {
         const rect = this.app.view.getBoundingClientRect();
-
-        // 拡大スケーリング分を逆算して正しいグリッド位置を取得する
         const clickX = ((e.clientX - rect.left) * (this.BASE_WIDTH / rect.width)) / this.scaleX;
         const clickY = ((e.clientY - rect.top) * (this.BASE_HEIGHT / rect.height)) / this.scaleY;
+        return { gx: Math.floor(clickX / this.TILE_SIZE), gy: Math.floor(clickY / this.TILE_SIZE) };
+      };
 
-        const gx = Math.floor(clickX / this.TILE_SIZE);
-        const gy = Math.floor(clickY / this.TILE_SIZE);
+      const drawPlacementPreview = (gx, gy) => {
+        this.previewContainer.removeChildren();
+        if (gx < 0 || gx >= this.COLS || gy < 0 || gy >= this.ROWS) return;
+        const existing = this.towers.find(t => t.gx === gx && t.gy === gy);
+        const isStartOrGoal = gy === Math.floor(this.ROWS / 2) && (gx === 0 || gx === this.COLS - 1);
+        let canPlace = !existing && !isStartOrGoal && this.gold >= 50;
+        if (canPlace) {
+          this.grid[gy][gx] = 1;
+          canPlace = this.isPathValid();
+          this.grid[gy][gx] = 0;
+        }
+        const color = existing ? 0xffcc00 : (canPlace ? 0x00ffcc : 0xff3355);
+        const gfx = new PIXI.Graphics();
+        gfx.lineStyle(2 / this.scaleX, color, 0.9);
+        gfx.beginFill(color, 0.16);
+        gfx.drawRect(gx * this.TILE_SIZE + 1, gy * this.TILE_SIZE + 1, this.TILE_SIZE - 2, this.TILE_SIZE - 2);
+        gfx.endFill();
+        if (!existing) {
+          gfx.lineStyle(1.5 / this.scaleX, color, 0.65);
+          gfx.beginFill(color, 0.06);
+          gfx.drawCircle(gx * this.TILE_SIZE + this.TILE_SIZE / 2, gy * this.TILE_SIZE + this.TILE_SIZE / 2, 95);
+          gfx.endFill();
+        }
+        this.previewContainer.addChild(gfx);
+      };
+
+      this.app.view.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        this.hideUpgradePopup();
+      });
+
+      this.app.view.addEventListener('pointermove', (e) => {
+        if (!this.isRunning) return;
+        const { gx, gy } = getCell(e);
+        drawPlacementPreview(gx, gy);
+        if (this.isPointerDown && e.shiftKey) {
+          const key = `${gx},${gy}`;
+          if (key !== this.lastPlacedCell && !this.towers.some(t => t.gx === gx && t.gy === gy)) {
+            this.lastPlacedCell = key;
+            this.placeTower(gx, gy);
+            drawPlacementPreview(gx, gy);
+          }
+        }
+      });
+
+      this.app.view.addEventListener('pointerleave', () => {
+        this.previewContainer.removeChildren();
+        this.isPointerDown = false;
+      });
+
+      window.addEventListener('pointerup', () => {
+        this.isPointerDown = false;
+        this.lastPlacedCell = null;
+      });
+
+      this.app.view.addEventListener('pointerdown', (e) => {
+        if (!this.isRunning || e.button === 2) return;
+        SoundSystem.init();
+        this.isPointerDown = true;
+        const { gx, gy } = getCell(e);
+        this.lastPlacedCell = `${gx},${gy}`;
 
         if (gx >= 0 && gx < this.COLS && gy >= 0 && gy < this.ROWS) {
           const existing = this.towers.find(t => t.gx === gx && t.gy === gy);
@@ -742,12 +885,13 @@
           } else {
             this.hideUpgradePopup();
             this.placeTower(gx, gy);
+            drawPlacementPreview(gx, gy);
           }
         }
       });
 
       let frameCount = 0;
-      this.app.ticker.add(() => {
+      const stepGame = () => {
         if (!this.isRunning || !this.app) return;
         frameCount++;
 
@@ -861,8 +1005,17 @@
           this.triggerVictory();
         }
 
+        if (this.autoNextWave && this.activeWaves.length === 0 && this.enemies.length === 0 && this.currentWave <= this.maxWaveConfig) {
+          this.startNextWave();
+        }
+
         document.getElementById('enemy-count').textContent = this.enemies.length;
         document.getElementById('kill-count').textContent = this.killCount;
+      };
+
+      this.app.ticker.add(() => {
+        if (!this.isRunning || !this.app || this.isPaused) return;
+        for (let i = 0; i < this.gameSpeed; i++) stepGame();
       });
 
       this.drawGrid();
@@ -1155,11 +1308,20 @@
     },
 
     placeTower(gx, gy) {
-      if (this.gold < 50 || (gx === 0 && gy === Math.floor(this.ROWS / 2)) || (gx === this.COLS - 1 && gy === Math.floor(this.ROWS / 2))) return;
-      if (this.grid[gy][gx] === 1) return;
+      if (gx < 0 || gx >= this.COLS || gy < 0 || gy >= this.ROWS) return false;
+      if (this.gold < 50) { this.setOperationHint('所持金が足りません（砲台は50G）'); return false; }
+      if ((gx === 0 && gy === Math.floor(this.ROWS / 2)) || (gx === this.COLS - 1 && gy === Math.floor(this.ROWS / 2))) {
+        this.setOperationHint('入口と出口には配置できません');
+        return false;
+      }
+      if (this.grid[gy][gx] === 1) return false;
 
       this.grid[gy][gx] = 1;
-      if (!this.isPathValid()) { this.grid[gy][gx] = 0; return; }
+      if (!this.isPathValid()) {
+        this.grid[gy][gx] = 0;
+        this.setOperationHint('敵の進路をふさいでしまうため配置できません');
+        return false;
+      }
 
       this.gold -= 50;
       this.updateGoldUI();
@@ -1179,6 +1341,8 @@
       this.updateTowerGraphics(tower);
       this.towers.push(tower);
       SoundSystem.upgrade();
+      this.setOperationHint('砲台を配置しました。クリックすると進化できます');
+      return true;
     },
 
     updateTowerGraphics(tower) {
@@ -1334,26 +1498,45 @@
     }
   };
 
-  document.getElementById('next-wave-btn').addEventListener('click', () => {
-    SoundSystem.init();
-    GameApp.hideUpgradePopup();
-    if (GameApp.isRunning && GameApp.life > 0 && GameApp.currentWave <= GameApp.maxWaveConfig && !GameApp.isGameCleared) {
-      const waveNum = GameApp.currentWave;
-      const count = Math.floor((30 + Math.pow(waveNum, 0.8) * 2.2) * 10);
-      GameApp.activeWaves.push({
-        waveNumber: waveNum, enemiesToSpawn: count, totalEnemies: count,
-        minHp: Math.floor(8 + waveNum * 1.5), maxHp: Math.floor(18 + waveNum * 6 + Math.pow(waveNum, 1.2) * 0.8),
-        minSpeed: Math.min(1.2, 0.45 + waveNum * 0.005), maxSpeed: Math.min(2.0, 0.85 + waveNum * 0.01),
-        maxDef: Math.floor(waveNum * 0.25)
-      });
-      GameApp.totalAllWaveEnemies += count;
-      SoundSystem.waveStart();
-      GameApp.currentWave++;
-      document.getElementById('wave-count').textContent = Math.min(GameApp.maxWaveConfig, GameApp.currentWave);
+  document.getElementById('next-wave-btn').addEventListener('click', () => GameApp.startNextWave());
+  document.getElementById('pause-btn').addEventListener('click', () => GameApp.togglePause());
+  document.getElementById('speed-btn').addEventListener('click', () => GameApp.cycleSpeed());
+  document.getElementById('auto-wave-btn').addEventListener('click', () => GameApp.toggleAutoNextWave());
+
+  document.getElementById('home-return-btn').addEventListener('click', () => {
+    const inProgress = GameApp.isRunning && !GameApp.isGameCleared && GameApp.life > 0 &&
+      (GameApp.towers.length > 0 || GameApp.activeWaves.length > 0 || GameApp.currentWave > 1);
+    if (!inProgress || window.confirm('プレイ中のゲームを終了してモード選択へ戻りますか？')) {
+      GameApp.returnHome();
     }
   });
 
-  document.getElementById('home-return-btn').addEventListener('click', () => GameApp.returnHome());
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('game-view').style.display !== 'flex') return;
+    if (e.target.matches('input, textarea, select')) return;
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      GameApp.togglePause();
+    } else if (e.key === 'f' || e.key === 'F') {
+      GameApp.cycleSpeed();
+    } else if (e.key === 'n' || e.key === 'N') {
+      GameApp.startNextWave();
+    } else if (e.key === 'Escape') {
+      GameApp.hideUpgradePopup();
+    } else if (GameApp.selectedTower && /^[1-8]$/.test(e.key)) {
+      const buttons = [...document.querySelectorAll('#popup-evolve-options .upgrade-btn')]
+        .filter(btn => btn.offsetParent !== null && !btn.disabled);
+      buttons[Number(e.key) - 1]?.click();
+    } else if (GameApp.selectedTower && (e.key === 'l' || e.key === 'L')) {
+      document.getElementById('popup-levelup-btn').click();
+    } else if (GameApp.selectedTower && (e.key === 'm' || e.key === 'M')) {
+      document.getElementById('popup-maxlevel-btn').click();
+    } else if (GameApp.selectedTower && (e.key === 'Delete' || e.key === 'Backspace')) {
+      e.preventDefault();
+      document.querySelector('.upgrade-btn.sell').click();
+    }
+  });
 
   document.querySelectorAll('.upgrade-btn').forEach(btn => {
     btn.addEventListener('mouseenter', () => {
