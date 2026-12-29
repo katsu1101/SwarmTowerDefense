@@ -241,6 +241,18 @@
         }
         #speed-btn[data-speed="2"] { background-color: #ffcc00; }
         #speed-btn[data-speed="3"] { background-color: #ff6699; color: #fff; }
+        #auto-progress {
+            flex: 1 1 100%;
+            height: 6px;
+            background: #2a2a35;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        #auto-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ffcc, #ffcc00, #ff6699);
+        }
         #gameover-modal {
             position: absolute;
             top: 50%;
@@ -499,6 +511,7 @@
             <button id="speed-btn" type="button">▶ 速度 1x</button>
             <button id="auto-wave-btn" type="button" aria-pressed="true">自動で次のフェーズ: ON</button>
             <span id="operation-hint" aria-live="polite">空きマスをクリックして砲台を配置（50G）</span>
+            <div id="auto-progress" aria-hidden="true"><div id="auto-progress-bar"></div></div>
         </div>
     <div id="game-container">
         <div id="announcement"></div>
@@ -768,13 +781,14 @@
     },
 
     getAutoIntervalSeconds() {
-      const baseSeconds = { tutorial: 30, training: 25, easy: 22, normal: 18, hard: 15 }[this.currentMode] ?? 20;
+      const baseSeconds = { tutorial: 20, training: 17, easy: 15, normal: 12, hard: 10 }[this.currentMode] ?? 12;
       const startedWave = Math.max(1, this.currentWave - 1);
-      return Math.max(10, Math.round(baseSeconds - (startedWave - 1) * 0.1));
+      return Math.max(7, Math.round(baseSeconds - (startedWave - 1) * 0.1));
     },
 
     toggleAutoNextWave() {
       this.autoNextWave = !this.autoNextWave;
+      if (!this.autoNextWave) document.getElementById('auto-progress-bar').style.width = '0%';
       this.updateControlButtons();
       this.setOperationHint(this.autoNextWave ? `自動開始ON：フェーズ開始から${this.getAutoIntervalSeconds()}秒後に次へ` : '自動開始OFF');
     },
@@ -1089,6 +1103,12 @@
         }
 
         if (this.currentWave > 1) this.framesSinceWaveStart++;
+        {
+          const intervalFrames = this.getAutoIntervalSeconds() * 60;
+          const ratio = this.autoNextWave && this.currentWave > 1
+            ? Math.min(1, this.framesSinceWaveStart / intervalFrames) : 0;
+          document.getElementById('auto-progress-bar').style.width = `${ratio * 100}%`;
+        }
         if (this.autoNextWave && this.currentWave <= this.maxWaveConfig && this.currentWave > 1) {
           const autoIntervalFrames = this.getAutoIntervalSeconds() * 60;
           const remainingFrames = autoIntervalFrames - this.framesSinceWaveStart;
