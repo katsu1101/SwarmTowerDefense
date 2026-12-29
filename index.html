@@ -9,6 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="color-scheme" content="dark">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="description" content="大量の敵の群れを砲台で迎撃するタワーディフェンスゲーム。チュートリアルからハードまで5つのモードに挑戦し、砲台を配置・進化させてステージクリアを目指そう。">
     <meta name="keywords" content="Swarm Tower Defense,タワーディフェンス,ブラウザゲーム,無料ゲーム,戦略ゲーム">
     <meta name="author" content="katsu1101">
@@ -16,19 +17,24 @@
     <link rel="canonical" href="https://katsu1101.github.io/SwarmTowerDefense/">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/svg+xml" href="./icon.svg">
-    <link rel="apple-touch-icon" href="./icon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <meta property="og:type" content="website">
     <meta property="og:locale" content="ja_JP">
     <meta property="og:site_name" content="Swarm Tower Defense">
     <meta property="og:title" content="Swarm Tower Defense">
     <meta property="og:description" content="大量の敵の群れを砲台で迎撃するタワーディフェンスゲーム。5つのゲームモードで戦略を試そう。">
     <meta property="og:url" content="https://katsu1101.github.io/SwarmTowerDefense/">
-    <meta property="og:image" content="https://katsu1101.github.io/SwarmTowerDefense/social-preview.svg">
+    <meta property="og:image" content="https://katsu1101.github.io/SwarmTowerDefense/social-preview.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Swarm Tower Defenseのゲームタイトル画像">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Swarm Tower Defense">
     <meta name="twitter:description" content="大量の敵の群れを砲台で迎撃するタワーディフェンスゲーム。5つのゲームモードで戦略を試そう。">
-    <meta name="twitter:image" content="https://katsu1101.github.io/SwarmTowerDefense/social-preview.svg">
+    <meta name="twitter:image" content="https://katsu1101.github.io/SwarmTowerDefense/social-preview.png">
     <title>Swarm Tower Defense</title>
     <script type="application/ld+json">
       {
@@ -55,14 +61,15 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
-            overflow: hidden;
+            min-height: 100dvh;
+            overflow-x: hidden;
             user-select: none;
         }
 
         #home-screen {
-            width: 580px;
-            height: 560px;
+            width: min(580px, 100%);
+            height: min(560px, calc(100dvh - 20px));
+            overflow-y: auto;
             background: #1e1e24;
             border: 2px solid #333;
             border-radius: 8px;
@@ -95,6 +102,9 @@
         }
 
         .mode-card {
+            width: 100%;
+            color: #fff;
+            font: inherit;
             background: #121216;
             border: 1px solid #334;
             border-radius: 6px;
@@ -120,6 +130,7 @@
         .mode-card.hard h3 { color: #ff3366; }
 
         .play-btn {
+            display: inline-block;
             background: #00cc88;
             color: #000;
             font-weight: bold;
@@ -133,10 +144,11 @@
             display: none;
             flex-direction: column;
             align-items: center;
+            width: min(560px, 100%);
         }
 
         #ui-container {
-            width: 560px;
+            width: 100%;
             margin-bottom: 8px;
             display: flex;
             flex-direction: column;
@@ -200,8 +212,8 @@
         #home-return-btn:hover { background-color: #444455; color: #fff; }
 
         #game-container {
-            width: 560px;
-            height: 420px;
+            width: 100%;
+            aspect-ratio: 4 / 3;
             border: 2px solid #333;
             box-shadow: 0 0 20px rgba(0,0,0,0.8);
             border-radius: 6px;
@@ -336,6 +348,33 @@
         .upgrade-btn.sell { margin-top: 1px; border-color: #ff4455; background: #3a1a22; padding: 4px 6px; }
 
         .info { font-size: 11px; color: #aaa; margin-top: 6px; text-align: center; line-height: 1.4; }
+        #game-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+            touch-action: manipulation;
+        }
+        button:focus-visible, .mode-card:focus-visible {
+            outline: 3px solid #00ffcc;
+            outline-offset: 2px;
+        }
+        @media (max-width: 600px) {
+            body { padding: 6px; justify-content: flex-start; }
+            #home-screen { padding: 14px; height: calc(100dvh - 12px); }
+            .title-area h1 { font-size: 21px; }
+            .mode-card { padding: 9px 10px; }
+            .mode-info p { font-size: 10px; }
+            #ui { flex-wrap: wrap; justify-content: flex-start; }
+            #announcement { font-size: 22px; }
+            .victory-title { font-size: 28px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
         .info span { color: #ffcc00; font-weight: bold; }
     
     </style>
@@ -359,26 +398,26 @@
         <p>〜 プレイモードを選択してください 〜</p>
     </div>
     <div class="mode-select-container">
-        <div class="mode-card tutorial" onclick="GameApp.start('tutorial')">
+        <button type="button" class="mode-card tutorial" onclick="GameApp.start('tutorial')" aria-label="チュートリアルモードを開始">
             <div class="mode-info"><h3>🌱 チュートリアル</h3><p>マップ: 12×10 (ズーム表示) / 進化なし (全5ウェーブ)</p></div>
-            <button class="play-btn">開始</button>
-        </div>
-        <div class="mode-card training" onclick="GameApp.start('training')">
+            <span class="play-btn">開始</span>
+        </button>
+        <button type="button" class="mode-card training" onclick="GameApp.start('training')" aria-label="トレーニングモードを開始">
             <div class="mode-info"><h3>🎯 トレーニング</h3><p>マップ: 14×11 (ズーム表示) / 基本進化 (全10ウェーブ)</p></div>
-            <button class="play-btn">開始</button>
-        </div>
-        <div class="mode-card easy" onclick="GameApp.start('easy')">
+            <span class="play-btn">開始</span>
+        </button>
+        <button type="button" class="mode-card easy" onclick="GameApp.start('easy')" aria-label="イージーモードを開始">
             <div class="mode-info"><h3>⭐ イージー</h3><p>マップ: 16×12 (ズーム表示) / Lv3まで (全20ウェーブ)</p></div>
-            <button class="play-btn">開始</button>
-        </div>
-        <div class="mode-card normal" onclick="GameApp.start('normal')">
+            <span class="play-btn">開始</span>
+        </button>
+        <button type="button" class="mode-card normal" onclick="GameApp.start('normal')" aria-label="ノーマルモードを開始">
             <div class="mode-info"><h3>🔥🔥 ノーマル</h3><p>マップ: 18×14 (ズーム表示) / Lv5まで (全50ウェーブ)</p></div>
-            <button class="play-btn">開始</button>
-        </div>
-        <div class="mode-card hard" onclick="GameApp.start('hard')">
+            <span class="play-btn">開始</span>
+        </button>
+        <button type="button" class="mode-card hard" onclick="GameApp.start('hard')" aria-label="ハードモードを開始">
             <div class="mode-info"><h3>💀 ハード</h3><p>マップ: 20×15 (標準) / フルサイズ (全100ウェーブ)</p></div>
-            <button class="play-btn">開始</button>
-        </div>
+            <span class="play-btn">開始</span>
+        </button>
     </div>
     <div class="info" style="margin-top: 0;">💰 売却時は費やした全額が <span>100%返金</span> されます！</div>
 </div>
@@ -689,8 +728,8 @@
         const rect = this.app.view.getBoundingClientRect();
 
         // 拡大スケーリング分を逆算して正しいグリッド位置を取得する
-        const clickX = (e.clientX - rect.left) / this.scaleX;
-        const clickY = (e.clientY - rect.top) / this.scaleY;
+        const clickX = ((e.clientX - rect.left) * (this.BASE_WIDTH / rect.width)) / this.scaleX;
+        const clickY = ((e.clientY - rect.top) * (this.BASE_HEIGHT / rect.height)) / this.scaleY;
 
         const gx = Math.floor(clickX / this.TILE_SIZE);
         const gy = Math.floor(clickY / this.TILE_SIZE);
@@ -1221,8 +1260,10 @@
       const popupHeight = 280;
 
       // 拡大率（scaleX, scaleY）を考慮したスクリーン座標の計算
-      const scaledTowerX = tower.x * this.scaleX;
-      const scaledTowerY = tower.y * this.scaleY;
+      const displayScaleX = containerRect.width / this.BASE_WIDTH;
+      const displayScaleY = containerRect.height / this.BASE_HEIGHT;
+      const scaledTowerX = tower.x * this.scaleX * displayScaleX;
+      const scaledTowerY = tower.y * this.scaleY * displayScaleY;
 
       let leftPos = scaledTowerX + 20;
       let topPos = scaledTowerY - 70;

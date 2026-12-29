@@ -1,15 +1,22 @@
-const CACHE_NAME = "swarm-tower-defense-v1";
+const CACHE_NAME = "swarm-tower-defense-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon.svg",
-  "./social-preview.svg"
+  "./icon-192.png",
+  "./icon-512.png",
+  "./apple-touch-icon.png",
+  "./social-preview.png",
+  "./llms.txt",
+  "https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(APP_SHELL.map((url) => cache.add(url)))
+    )
   );
   self.skipWaiting();
 });
@@ -25,18 +32,36 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  const isPixi = url.origin === "https://cdnjs.cloudflare.com";
+  if (url.origin !== self.location.origin && !isPixi) return;
+
+  const isPage = request.mode === "navigate" || url.pathname.endsWith("/index.html");
 
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (response.ok && response.type === "basic") {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+
+      if (isPage) {
+        try {
+          const response = await fetch(request);
+          if (response.ok) cache.put(request, response.clone());
+          return response;
+        } catch {
+          return (await cache.match(request)) || cache.match("./index.html");
         }
-        return response;
-      }).catch(() => caches.match("./index.html"));
-    })
+      }
+
+      const cached = await cache.match(request);
+      if (cached) return cached;
+
+      const response = await fetch(request);
+      if (response.ok || response.type === "opaque") {
+        cache.put(request, response.clone());
+      }
+      return response;
+    })()
   );
 });

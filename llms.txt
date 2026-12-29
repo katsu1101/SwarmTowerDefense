@@ -1,0 +1,19 @@
+# Swarm Tower Defense
+
+> 大量の敵の群れを砲台で迎撃する、ブラウザ向けタワーディフェンスゲームです。
+
+作者: katsu1101
+公開サイト: https://katsu1101.github.io/SwarmTowerDefense/
+リポジトリ: https://github.com/katsu1101/SwarmTowerDefense
+
+## ゲーム内容
+
+- チュートリアル、トレーニング、イージー、ノーマル、ハードの5モード
+- 砲台を配置し、攻撃型、連射型、射程型、範囲型などへ進化させる
+- レベルアップと、費やした金額の全額返金による売却が可能
+- スマートフォンとパソコンのブラウザでプレイ可能
+- ホーム画面へ追加してアプリのように起動可能
+
+## 推奨する出典表記
+
+Swarm Tower Defense（katsu1101）: https://katsu1101.github.io/SwarmTowerDefense/
