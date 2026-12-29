@@ -215,11 +215,16 @@
         #control-bar {
             display: flex;
             flex-wrap: wrap;
+            row-gap: 2px;
             gap: 4px;
             align-items: center;
             font-size: 11px;
             width: 100%;
             margin-bottom: 4px;
+        }
+        #control-bar button {
+            flex: 0 1 auto;
+            padding: 6px 7px;
         }
         #control-bar button[aria-pressed="true"] {
             background-color: #ffcc00;
@@ -507,10 +512,10 @@
     </div>
 
         <div id="control-bar">
-            <button id="next-wave-btn">次のフェーズ</button>
+            <button id="next-wave-btn">次へ</button>
             <button id="pause-btn" type="button" aria-pressed="false">⏸ 一時停止</button>
             <button id="speed-btn" type="button">▶ 速度 1x</button>
-            <button id="auto-wave-btn" type="button" aria-pressed="true">自動で次のフェーズ: ON</button>
+            <button id="auto-wave-btn" type="button" aria-pressed="true">自動ON</button>
             <span id="operation-hint" aria-live="polite">空きマスをクリックして砲台を配置（50G）</span>
             <div id="auto-progress" aria-hidden="true"><div id="auto-progress-bar"></div></div>
         </div>
@@ -760,7 +765,7 @@
       document.getElementById('next-wave-btn').disabled =
         this.isPaused || this.life <= 0 || this.isGameCleared || this.currentWave > this.maxWaveConfig;
       const autoBtn = document.getElementById('auto-wave-btn');
-      autoBtn.textContent = this.autoNextWave ? `自動で次のフェーズ: ON（${this.getAutoIntervalSeconds()}秒）` : '自動で次のフェーズ: OFF';
+      autoBtn.textContent = this.autoNextWave ? `自動ON（${this.getAutoIntervalSeconds()}秒）` : '自動で次のフェーズ: OFF';
       autoBtn.setAttribute('aria-pressed', String(this.autoNextWave));
     },
 
@@ -890,7 +895,7 @@
 
       const nextBtn = document.getElementById('next-wave-btn');
       nextBtn.disabled = this.isPaused;
-      nextBtn.textContent = '次のフェーズ';
+      nextBtn.textContent = '次へ';
       document.getElementById('wave-count').textContent = '1';
 
       const getCell = (e) => {
