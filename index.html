@@ -177,7 +177,7 @@
             white-space: nowrap;
         }
         .gold-text { color: #ffcc00; font-weight: bold; font-size: 12px; }
-        .bars-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .bars-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
         .bar-wrapper { display: flex; flex-direction: column; gap: 2px; }
         .bar-label { font-size: 10px; color: #aaa; display: flex; justify-content: space-between; }
         .progress-bar-container {
@@ -370,47 +370,58 @@
             position: absolute;
             display: none;
             flex-direction: column;
-            gap: 3px;
+            gap: 6px;
             background: rgba(22, 22, 30, 0.97);
             border: 1px solid #00ffcc;
             box-shadow: 0 4px 15px rgba(0,0,0,0.8);
-            padding: 6px;
-            border-radius: 6px;
+            padding: 8px;
+            border-radius: 8px;
             z-index: 200;
-            width: 185px;
+            width: 272px;
+            max-width: calc(100% - 10px);
             backdrop-filter: blur(4px);
         }
+        #upgrade-popup-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+        #upgrade-popup-close {
+            flex: 0 0 auto; width: 22px; height: 22px; padding: 0;
+            background: #333344; color: #ccc; border: 1px solid #555; border-radius: 4px;
+            font-size: 13px; line-height: 1;
+        }
+        #upgrade-popup-stats { font-size: 10px; color: #aab; line-height: 1.5; }
+        #upgrade-popup-stats b { color: #fff; }
+        #upgrade-popup-gold { font-size: 10px; color: #ffcc00; font-weight: bold; white-space: nowrap; }
+        .upgrade-section-label { font-size: 10px; color: #889; font-weight: bold; margin-top: 2px; }
         #upgrade-popup-title {
-            font-size: 10px;
+            font-size: 13px;
             color: #00ffcc;
             font-weight: bold;
-            text-align: center;
-            margin-bottom: 1px;
-            border-bottom: 1px solid #334;
-            padding-bottom: 2px;
             white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
-        #popup-evolve-options { display: flex; flex-direction: column; gap: 3px; max-height: none; overflow-y: visible; }
+        #popup-evolve-options { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
         .upgrade-btn {
             background: #2a2a38;
             color: #fff;
             border: 1px solid #445;
-            padding: 3px 6px;
-            font-size: 10px;
-            border-radius: 4px;
+            padding: 6px 7px;
+            font-size: 11px;
+            border-radius: 6px;
             cursor: pointer;
             text-align: left;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 2px;
             width: 100%;
-            white-space: nowrap;
+            min-width: 0;
+            white-space: normal;
             transition: background 0.15s, border-color 0.15s;
         }
+        .upgrade-btn .btn-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; white-space: nowrap; }
+        .upgrade-btn .desc { display: block; font-size: 9.5px; color: #aab; line-height: 1.35; font-weight: normal; white-space: normal; overflow-wrap: anywhere; }
+        .upgrade-btn .key { color: #778; font-size: 9px; border: 1px solid #445; border-radius: 3px; padding: 0 3px; }
         .upgrade-btn:hover:not(:disabled) { background: #3a3a4e; border-color: #00ffaa; }
-        .upgrade-btn:disabled { opacity: 0.5; }
+        .upgrade-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .upgrade-btn:disabled .cost { color: #ff6677; }
         .upgrade-btn .type { font-weight: bold; }
         .upgrade-btn .cost { color: #ffcc00; font-weight: bold; font-size: 9px; }
         .upgrade-btn.heavy { order: 1; }
@@ -429,9 +440,9 @@
         .upgrade-btn.aoe_splash .type { color: #ff9933; }
         .upgrade-btn.slow .type { color: #33ccff; }
         .upgrade-btn.half_hp .type { color: #ff33cc; }
-        .upgrade-btn.levelup { background: #1a3a2a; border-color: #00cc88; padding: 4px 6px; }
-        .upgrade-btn.maxlevel { background: #3a2a1a; border-color: #ffaa00; padding: 4px 6px; }
-        .upgrade-btn.sell { margin-top: 1px; border-color: #ff4455; background: #3a1a22; padding: 4px 6px; }
+        .upgrade-btn.levelup { background: #1a3a2a; border-color: #00cc88; }
+        .upgrade-btn.maxlevel { background: #3a2a1a; border-color: #ffaa00; }
+        .upgrade-btn.sell { border-color: #ff4455; background: #3a1a22; }
 
         .info { font-size: 11px; color: #aaa; margin-top: 4px; text-align: center; line-height: 1.4; }
         #game-container canvas {
@@ -568,25 +579,37 @@
         </div>
 
         <div id="upgrade-popup">
-            <div id="upgrade-popup-title">砲台操作</div>
+            <div id="upgrade-popup-header">
+                <div>
+                    <div id="upgrade-popup-title">砲台</div>
+                    <div id="upgrade-popup-stats"></div>
+                </div>
+                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:3px;">
+                    <button id="upgrade-popup-close" type="button" aria-label="閉じる">×</button>
+                    <span id="upgrade-popup-gold"></span>
+                </div>
+            </div>
+            <div class="upgrade-section-label" id="evolve-section-label">進化先を選ぶ（80G・変更不可）</div>
             <div id="popup-evolve-options">
-                <button class="upgrade-btn heavy" data-type="heavy"><span class="type">💥 攻撃型</span><span class="cost">80 G</span></button>
-                <button class="upgrade-btn rapid" data-type="rapid"><span class="type">⚡ 連射型</span><span class="cost">80 G</span></button>
-                <button class="upgrade-btn range" data-type="range"><span class="type">🎯 射程型</span><span class="cost">80 G</span></button>
-                <button class="upgrade-btn aoe_aura" data-type="aoe_aura"><span class="type">🌀 自分中心範囲型</span><span class="cost">80 G</span></button>
-                <button class="upgrade-btn aoe_splash" data-type="aoe_splash"><span class="type">🔥 着弾範囲型</span><span class="cost">80 G</span></button>
-                <button class="upgrade-btn shredder" data-type="shredder"><span class="type">🛡️ 防御低下型</span><span class="cost">80 G</span></button>
-                <button class="upgrade-btn slow" data-type="slow"><span class="type">❄️ スピード低下型</span><span class="cost">80 G</span></button>
-                <button class="upgrade-btn half_hp" data-type="half_hp"><span class="type">💀 HP半減型</span><span class="cost">80 G</span></button>
+                <button class="upgrade-btn heavy" data-type="heavy"><span class="btn-head"><span class="type">💥 攻撃型</span><span class="key">1</span></span><span class="desc">射程85。防御の高い敵に1.3倍ダメージ</span></button>
+                <button class="upgrade-btn rapid" data-type="rapid"><span class="btn-head"><span class="type">⚡ 連射型</span><span class="key">2</span></span><span class="desc">発射間隔が約半分。Lvアップで射程も伸びる</span></button>
+                <button class="upgrade-btn range" data-type="range"><span class="btn-head"><span class="type">🎯 射程型</span><span class="key">3</span></span><span class="desc">射程145。遠くから攻撃できる</span></button>
+                <button class="upgrade-btn aoe_aura" data-type="aoe_aura"><span class="btn-head"><span class="type">🌀 範囲型</span><span class="key">4</span></span><span class="desc">射程75。範囲内の敵全員に定期ダメージ</span></button>
+                <button class="upgrade-btn aoe_splash" data-type="aoe_splash"><span class="btn-head"><span class="type">🔥 爆発型</span><span class="key">5</span></span><span class="desc">着弾時に周囲の敵も巻き込む</span></button>
+                <button class="upgrade-btn shredder" data-type="shredder"><span class="btn-head"><span class="type">🛡️ 防御低下</span><span class="key">6</span></span><span class="desc">周囲の敵の防御を下げ、硬い敵を優先攻撃</span></button>
+                <button class="upgrade-btn slow" data-type="slow"><span class="btn-head"><span class="type">❄️ 速度低下</span><span class="key">7</span></span><span class="desc">周囲の敵を遅くし、速い敵を優先攻撃</span></button>
+                <button class="upgrade-btn half_hp" data-type="half_hp"><span class="btn-head"><span class="type">💀 HP半減</span><span class="key">8</span></span><span class="desc">敵のHPを半分に。HPの高い敵を優先</span></button>
             </div>
             <button class="upgrade-btn levelup" data-type="levelup" id="popup-levelup-btn" style="display:none;">
-                <span class="type" id="levelup-label">⭐ Lvアップ</span><span class="cost" id="levelup-cost">50 G</span>
+                <span class="btn-head"><span class="type" id="levelup-label">⭐ Lvアップ</span><span class="cost" id="levelup-cost">50 G</span></span>
+                <span class="desc" id="levelup-desc"></span>
             </button>
             <button class="upgrade-btn maxlevel" data-type="maxlevel" id="popup-maxlevel-btn" style="display:none;">
-                <span class="type" id="maxlevel-label">🚀 最大Lv一括</span><span class="cost" id="maxlevel-cost">200 G</span>
+                <span class="btn-head"><span class="type" id="maxlevel-label">🚀 最大Lvまで</span><span class="cost" id="maxlevel-cost">200 G</span></span>
+                <span class="desc" id="maxlevel-desc"></span>
             </button>
             <button class="upgrade-btn sell" data-type="sell">
-                <span class="type">🗑️ 売却（撤去）</span><span class="cost" id="sell-refund">+50 G</span>
+                <span class="btn-head"><span class="type">🗑️ 売却（全額返金）</span><span class="cost" id="sell-refund">+50 G</span></span>
             </button>
         </div>
     </div>
@@ -728,6 +751,7 @@
     bulletPool: [],
     activeWaves: [],
     victoryParticles: [],
+    areaEffects: [],
     selectedTower: null,
     goldDirty: false,
     progressDirty: false,
@@ -871,7 +895,7 @@
       this.activeWaves = [];
       this.enemies = []; this.enemyPool = [];
       this.bullets = []; this.bulletPool = [];
-      this.towers = []; this.victoryParticles = [];
+      this.towers = []; this.victoryParticles = []; this.areaEffects = [];
       this.selectedTower = null;
       this.isPaused = true;
       this.isPointerDown = false;
@@ -1080,11 +1104,13 @@
           t.cooldown--;
           const rangeSq = t.range * t.range;
           if (t.type === 'aoe_aura' && frameCount % 20 === 0) {
+            let hitAny = false;
             for (let i = this.enemies.length - 1; i >= 0; i--) {
               const e = this.enemies[i];
               if ((e.x - startPxX) ** 2 + (e.y - startPxY) ** 2 < invRadiusSq) continue;
-              if ((e.x - t.x) ** 2 + (e.y - t.y) ** 2 <= rangeSq) this.applyHit(e, t.type, t.damage, 0, 0);
+              if ((e.x - t.x) ** 2 + (e.y - t.y) ** 2 <= rangeSq) { hitAny = true; this.applyHit(e, t.type, t.damage, 0, 0); }
             }
+            if (hitAny) this.spawnAreaEffect(t.x, t.y, t.range * 0.35, t.range, 0xcc66ff, 16);
           }
           let bestTarget = (t.currentTarget && t.currentTarget.alive) ? t.currentTarget : null;
           if (bestTarget && (bestTarget.x - t.x) ** 2 + (bestTarget.y - t.y) ** 2 > rangeSq) bestTarget = null;
@@ -1124,6 +1150,13 @@
               if (targetE && targetE.alive && (targetE.x - hx) ** 2 + (targetE.y - hy) ** 2 <= b.splashRadius * b.splashRadius) {
                 this.applyHit(targetE, b.towerType, b.damage, b.shredAmount, b.slowPower);
               }
+            }
+            if (b.towerType === 'aoe_splash') {
+              this.spawnAreaEffect(hx, hy, 10, b.splashRadius, 0xff9933, 14);
+            } else if (b.towerType === 'shredder') {
+              this.spawnAreaEffect(hx, hy, 6, b.splashRadius, 0xff4455, 12);
+            } else if (b.towerType === 'slow') {
+              this.spawnAreaEffect(hx, hy, 6, b.splashRadius, 0x33ccff, 12);
             }
             SoundSystem.hit();
             this.recycleBullet(b, i);
@@ -1171,7 +1204,9 @@
       };
 
       this.app.ticker.add(() => {
-        if (!this.isRunning || !this.app || this.isPaused) return;
+        if (!this.isRunning || !this.app) return;
+        this.updateAreaEffects();
+        if (this.isPaused) return;
         for (let i = 0; i < this.gameSpeed; i++) stepGame();
       });
 
@@ -1409,6 +1444,28 @@
       this.progressDirty = true;
     },
 
+    updateAreaEffects() {
+      for (let i = this.areaEffects.length - 1; i >= 0; i--) {
+        const fx = this.areaEffects[i];
+        fx.life--;
+        const progress = 1 - fx.life / fx.maxLife;
+        const radius = fx.startRadius + (fx.endRadius - fx.startRadius) * progress;
+        fx.gfx.clear();
+        fx.gfx.lineStyle(2.5 / this.scaleX, fx.color, 0.85 * (1 - progress));
+        fx.gfx.beginFill(fx.color, 0.16 * (1 - progress));
+        fx.gfx.drawCircle(fx.x, fx.y, radius);
+        fx.gfx.endFill();
+        if (fx.life <= 0) { this.fxContainer.removeChild(fx.gfx); fx.gfx.destroy(); this.areaEffects.splice(i, 1); }
+      }
+    },
+
+    spawnAreaEffect(x, y, startRadius, endRadius, color, life) {
+      if (!this.fxContainer || this.areaEffects.length > 60) return;
+      const gfx = new PIXI.Graphics();
+      this.fxContainer.addChild(gfx);
+      this.areaEffects.push({ gfx, x, y, startRadius, endRadius, color, life, maxLife: life });
+    },
+
     fireBullet(tower, target) {
       if (!this.bulletTexture) return;
       const bullet = this.bulletPool.length > 0 ? this.bulletPool.pop() : { sprite: new PIXI.Sprite(this.bulletTexture) };
@@ -1550,60 +1607,86 @@
       this.drawRangeGuides(tower.range, tower.range);
       const popup = document.getElementById('upgrade-popup');
       const modeRule = this.MODES[this.currentMode];
-
+      const typeNames = { normal: '通常砲台', heavy: '💥 攻撃型', rapid: '⚡ 連射型', range: '🎯 射程型', aoe_aura: '🌀 範囲型', aoe_splash: '🔥 爆発型', shredder: '🛡️ 防御低下型', slow: '❄️ 速度低下型', half_hp: '💀 HP半減型' };
       const evolveOptionsContainer = document.getElementById('popup-evolve-options');
       const evolveButtons = evolveOptionsContainer.querySelectorAll('.upgrade-btn');
+      const levelPips = modeRule.maxLevel > 1
+        ? ' ' + '●'.repeat(tower.level) + '○'.repeat(Math.max(0, modeRule.maxLevel - tower.level)) : '';
+
+      document.getElementById('upgrade-popup-title').textContent =
+        `${typeNames[tower.type] || '砲台'} Lv${tower.level}${levelPips}`;
+      document.getElementById('upgrade-popup-stats').innerHTML =
+        `攻撃 <b>${tower.damage}</b>　射程 <b>${tower.range}</b>　発射 <b>毎秒約${(60 / tower.fireRate).toFixed(1)}発</b>`;
+      document.getElementById('upgrade-popup-gold').textContent = `所持金 ${this.gold} G`;
 
       if (tower.type === 'normal') {
-        if (modeRule.allowEvolve) {
-          evolveOptionsContainer.style.display = 'flex';
-          evolveButtons.forEach(btn => {
-            const type = btn.getAttribute('data-type');
-            if (modeRule.allowedTypes.includes(type)) {
-              btn.style.display = 'flex';
-            } else {
-              btn.style.display = 'none';
-            }
-          });
-          document.getElementById('upgrade-popup-title').textContent = "砲台進化を選択";
-        } else {
-          evolveOptionsContainer.style.display = 'none';
-          document.getElementById('upgrade-popup-title').textContent = "進化不可";
-        }
+        document.getElementById('evolve-section-label').style.display = modeRule.allowEvolve ? 'block' : 'none';
+        document.getElementById('evolve-section-label').textContent =
+          this.gold >= 80 ? '進化先を選ぶ（80G・変更不可）' : '進化先を選ぶ（80G必要・所持金不足）';
+        evolveOptionsContainer.style.display = modeRule.allowEvolve ? 'grid' : 'none';
+        evolveButtons.forEach(btn => {
+          const type = btn.getAttribute('data-type');
+          btn.style.display = modeRule.allowedTypes.includes(type) ? 'flex' : 'none';
+          btn.disabled = this.gold < 80;
+        });
         document.getElementById('popup-levelup-btn').style.display = 'none';
         document.getElementById('popup-maxlevel-btn').style.display = 'none';
       } else {
+        document.getElementById('evolve-section-label').style.display = 'none';
         evolveOptionsContainer.style.display = 'none';
-        document.getElementById('popup-levelup-btn').style.display = modeRule.maxLevel > 1 ? 'flex' : 'none';
-        document.getElementById('popup-maxlevel-btn').style.display = modeRule.maxLevel > 1 ? 'flex' : 'none';
-        document.getElementById('upgrade-popup-title').textContent = `砲台 (Lv ${tower.level}/${modeRule.maxLevel})`;
-        document.getElementById('levelup-cost').textContent = `${50 * tower.level} G`;
+        const canLevelUp = modeRule.maxLevel > 1 && tower.level < modeRule.maxLevel;
+        const inc = this.getRangeIncrementPerLevel(tower.type);
+        const levelUpBtn = document.getElementById('popup-levelup-btn');
+        const maxLevelBtn = document.getElementById('popup-maxlevel-btn');
+        levelUpBtn.style.display = modeRule.maxLevel > 1 ? 'flex' : 'none';
+        maxLevelBtn.style.display = modeRule.maxLevel > 1 ? 'flex' : 'none';
+        if (canLevelUp) {
+          const cost = 50 * tower.level;
+          let totalCost = 0;
+          for (let lv = tower.level; lv < modeRule.maxLevel; lv++) totalCost += 50 * lv;
+          const levelsToAdd = modeRule.maxLevel - tower.level;
+          document.getElementById('levelup-label').textContent = `⭐ Lv${tower.level} → Lv${tower.level + 1}`;
+          document.getElementById('levelup-cost').textContent = `${cost} G`;
+          document.getElementById('levelup-desc').textContent = `射程 ${tower.range} → ${tower.range + inc}`;
+          levelUpBtn.disabled = this.gold < cost;
+          document.getElementById('maxlevel-label').textContent = `🚀 最大Lv${modeRule.maxLevel}まで一括`;
+          document.getElementById('maxlevel-cost').textContent = `${totalCost} G`;
+          document.getElementById('maxlevel-desc').textContent = `射程 ${tower.range} → ${tower.range + levelsToAdd * inc}`;
+          maxLevelBtn.disabled = this.gold < totalCost;
+        } else {
+          document.getElementById('levelup-label').textContent = '⭐ 最大Lv到達';
+          document.getElementById('levelup-cost').textContent = '';
+          document.getElementById('levelup-desc').textContent = 'これ以上レベルアップできません';
+          levelUpBtn.disabled = true;
+          maxLevelBtn.style.display = 'none';
+        }
       }
       document.getElementById('sell-refund').textContent = `+${tower.totalSpentGold} G`;
 
       popup.style.display = 'flex';
+      popup.style.transform = '';
+      popup.style.transformOrigin = 'top left';
       const containerRect = document.getElementById('game-container').getBoundingClientRect();
-      const popupWidth = 185;
-      const popupHeight = 280;
-
-      // 拡大率（scaleX, scaleY）を考慮したスクリーン座標の計算
+      const fitScale = Math.min(1,
+        (containerRect.width - 10) / popup.offsetWidth,
+        (containerRect.height - 10) / popup.offsetHeight);
+      if (fitScale < 1) popup.style.transform = `scale(${fitScale})`;
+      const popupWidth = popup.offsetWidth * fitScale;
+      const popupHeight = popup.offsetHeight * fitScale;
       const displayScaleX = containerRect.width / this.BASE_WIDTH;
       const displayScaleY = containerRect.height / this.BASE_HEIGHT;
       const scaledTowerX = tower.x * this.scaleX * displayScaleX;
       const scaledTowerY = tower.y * this.scaleY * displayScaleY;
 
       let leftPos = scaledTowerX + 20;
-      let topPos = scaledTowerY - 70;
-
+      let topPos = scaledTowerY - popupHeight / 2;
       if (leftPos + popupWidth > containerRect.width) {
-        leftPos = scaledTowerX - popupWidth - 10;
+        leftPos = scaledTowerX - popupWidth - 20;
       }
-      if (topPos + popupHeight > containerRect.height) {
-        topPos = containerRect.height - popupHeight - 10;
-      }
-      if (topPos < 5) topPos = 5;
+      leftPos = Math.max(5, Math.min(leftPos, containerRect.width - popupWidth - 5));
+      topPos = Math.max(5, Math.min(topPos, containerRect.height - popupHeight - 5));
 
-      popup.style.left = `${Math.max(5, leftPos)}px`;
+      popup.style.left = `${leftPos}px`;
       popup.style.top = `${topPos}px`;
     },
 
@@ -1701,6 +1784,8 @@
     }
   });
 
+  document.getElementById('upgrade-popup-close').addEventListener('click', () => GameApp.hideUpgradePopup());
+
   document.querySelectorAll('.upgrade-btn').forEach(btn => {
     btn.addEventListener('mouseenter', () => {
       if (!GameApp.selectedTower) return;
@@ -1783,6 +1868,7 @@
           if (type === 'range') t.range = 145;
           else if (type === 'heavy') t.range = 85;
           else if (type === 'aoe_aura') t.range = 75;
+          if (type === 'rapid') t.fireRate = 8;
           SoundSystem.upgrade();
           GameApp.updateTowerGraphics(t);
           GameApp.updateGoldUI();
