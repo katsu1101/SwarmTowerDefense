@@ -225,6 +225,38 @@
             color: #aee9ff;
             min-height: 1.2em;
         }
+        #speed-btn {
+            min-width: 96px;
+            padding: 6px 14px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #000;
+            background-color: #00ffcc;
+            border: 2px solid #fff;
+        }
+        #speed-btn[data-speed="2"] { background-color: #ffcc00; }
+        #speed-btn[data-speed="3"] { background-color: #ff6699; color: #fff; }
+        #gameover-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 30;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 24px 32px;
+            background: rgba(18, 18, 22, 0.94);
+            border: 2px solid #ff3355;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .gameover-title {
+            font-size: 30px;
+            font-weight: bold;
+            color: #ff3355;
+        }
 
         #game-container {
             width: 100%;
@@ -479,6 +511,20 @@
             </div>
         </div>
 
+        <div id="gameover-modal">
+            <div class="gameover-title">💀 GAME OVER</div>
+            <div class="victory-stats">
+                モード: <span id="gameover-mode-name">-</span><br>
+                到達フェーズ: <span id="gameover-wave">-</span><br>
+                総撃破数: <span id="gameover-kills">-</span> 敵<br>
+                最終残金: <span id="gameover-gold">-</span> G
+            </div>
+            <div class="victory-buttons">
+                <button class="victory-btn" style="background: #00ffcc; color: #000;" onclick="GameApp.restart()">🔄 最初から</button>
+                <button class="victory-btn" style="background: #ffcc00; color: #000;" onclick="GameApp.returnHome()">🏠 ホームへ戻る</button>
+            </div>
+        </div>
+
         <div id="upgrade-popup">
             <div id="upgrade-popup-title">砲台操作</div>
             <div id="popup-evolve-options">
@@ -687,7 +733,9 @@
       const pauseBtn = document.getElementById('pause-btn');
       pauseBtn.textContent = this.isPaused ? '▶ 再開' : '⏸ 一時停止';
       pauseBtn.setAttribute('aria-pressed', String(this.isPaused));
-      document.getElementById('speed-btn').textContent = `⏩ 速度 ${this.gameSpeed}x`;
+      const speedBtn = document.getElementById('speed-btn');
+      speedBtn.textContent = `⏩ 速度 ×${this.gameSpeed}`;
+      speedBtn.dataset.speed = String(this.gameSpeed);
       const autoBtn = document.getElementById('auto-wave-btn');
       autoBtn.textContent = `自動で次のフェーズ: ${this.autoNextWave ? 'ON' : 'OFF'}`;
       autoBtn.setAttribute('aria-pressed', String(this.autoNextWave));
@@ -703,7 +751,7 @@
     cycleSpeed() {
       this.gameSpeed = this.gameSpeed >= 3 ? 1 : this.gameSpeed + 1;
       this.updateControlButtons();
-      this.setOperationHint(`ゲーム速度を ${this.gameSpeed}x にしました`);
+      this.setOperationHint(`ゲーム速度を ×${this.gameSpeed} にしました`);
     },
 
     toggleAutoNextWave() {
@@ -712,9 +760,9 @@
       this.setOperationHint(this.autoNextWave ? '敵がいなくなると自動で次のフェーズを開始します' : '自動開始をOFFにしました');
     },
 
-    startNextWave() {
+    startNextWave(options = {}) {
       SoundSystem.init();
-      this.hideUpgradePopup();
+      if (!options.keepSelection) this.hideUpgradePopup();
       if (!this.isRunning || this.life <= 0 || this.currentWave > this.maxWaveConfig || this.isGameCleared) return false;
       const waveNum = this.currentWave;
       const count = Math.floor((30 + Math.pow(waveNum, 0.8) * 2.2) * 10);
@@ -757,11 +805,12 @@
       this.bullets = []; this.bulletPool = [];
       this.towers = []; this.victoryParticles = [];
       this.selectedTower = null;
-      this.isPaused = false;
+      this.isPaused = true;
       this.isPointerDown = false;
       this.lastPlacedCell = null;
       this.updateControlButtons();
-      this.setOperationHint('空きマスをクリックして砲台を配置（50G）');
+      this.setOperationHint('一時停止中です。砲台を配置してから「再開」を押してください');
+      document.getElementById('gameover-modal').style.display = 'none';
       this.textureCache.clear();
 
       this.grid = Array.from({ length: this.ROWS }, () => new Array(this.COLS).fill(0));
@@ -942,7 +991,20 @@
             this.life -= (e.isBoss ? 5 : 1);
             this.recycleEnemy(e, i);
             this.updateProgressBar();
-            if (this.life <= 0) { nextBtn.disabled = true; nextBtn.textContent = 'ゲームオーバー'; return; }
+            if (this.life <= 0) {
+              nextBtn.disabled = true;
+              nextBtn.textContent = 'ゲームオーバー';
+              this.isPaused = true;
+              this.updateControlButtons();
+              this.hideUpgradePopup();
+              document.getElementById('gameover-mode-name').textContent = this.MODES[this.currentMode].name;
+              document.getElementById('gameover-wave').textContent = Math.min(this.maxWaveConfig, this.currentWave);
+              document.getElementById('gameover-kills').textContent = this.killCount;
+              document.getElementById('gameover-gold').textContent = this.gold;
+              document.getElementById('gameover-modal').style.display = 'flex';
+              this.setOperationHint('ゲームオーバーです。「最初から」で再挑戦できます');
+              return;
+            }
           }
         }
 
@@ -1006,7 +1068,7 @@
         }
 
         if (this.autoNextWave && this.activeWaves.length === 0 && this.enemies.length === 0 && this.currentWave <= this.maxWaveConfig) {
-          this.startNextWave();
+          this.startNextWave({ keepSelection: true });
         }
 
         document.getElementById('enemy-count').textContent = this.enemies.length;
