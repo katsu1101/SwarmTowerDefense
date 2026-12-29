@@ -483,13 +483,6 @@
             <div>残り: <span id="enemy-count" style="color: #00ffcc; font-weight: bold;">0</span></div>
             <div>撃破: <span id="kill-count" style="color: #ff3366; font-weight: bold;">0</span></div>
         </div>
-        <div id="control-bar">
-            <button id="next-wave-btn">次のフェーズ</button>
-            <button id="pause-btn" type="button" aria-pressed="false">⏸ 一時停止</button>
-            <button id="speed-btn" type="button">▶ 速度 1x</button>
-            <button id="auto-wave-btn" type="button" aria-pressed="true">自動で次のフェーズ: ON</button>
-            <span id="operation-hint" aria-live="polite">空きマスをクリックして砲台を配置（50G）</span>
-        </div>
         <div class="bar-wrapper">
             <div class="bar-label"><span>ライフ残量</span><span id="life-text">20 / 20</span></div>
             <div class="progress-bar-container"><div id="life-bar"></div></div>
@@ -500,6 +493,13 @@
         </div>
     </div>
 
+        <div id="control-bar">
+            <button id="next-wave-btn">次のフェーズ</button>
+            <button id="pause-btn" type="button" aria-pressed="false">⏸ 一時停止</button>
+            <button id="speed-btn" type="button">▶ 速度 1x</button>
+            <button id="auto-wave-btn" type="button" aria-pressed="true">自動で次のフェーズ: ON</button>
+            <span id="operation-hint" aria-live="polite">空きマスをクリックして砲台を配置（50G）</span>
+        </div>
     <div id="game-container">
         <div id="announcement"></div>
         <div id="victory-modal">
@@ -746,7 +746,7 @@
       document.getElementById('next-wave-btn').disabled =
         this.isPaused || this.life <= 0 || this.isGameCleared || this.currentWave > this.maxWaveConfig;
       const autoBtn = document.getElementById('auto-wave-btn');
-      autoBtn.textContent = `自動で次のフェーズ: ${this.autoNextWave ? 'ON' : 'OFF'}`;
+      autoBtn.textContent = this.autoNextWave ? `自動で次のフェーズ: ON（${this.getAutoIntervalSeconds()}秒）` : '自動で次のフェーズ: OFF';
       autoBtn.setAttribute('aria-pressed', String(this.autoNextWave));
     },
 
@@ -767,10 +767,16 @@
       this.setOperationHint(`速度 ${'▶'.repeat(this.gameSpeed)}（${this.gameSpeed}倍）`);
     },
 
+    getAutoIntervalSeconds() {
+      const baseSeconds = { tutorial: 30, training: 25, easy: 22, normal: 18, hard: 15 }[this.currentMode] ?? 20;
+      const startedWave = Math.max(1, this.currentWave - 1);
+      return Math.max(10, Math.round(baseSeconds - (startedWave - 1) * 0.1));
+    },
+
     toggleAutoNextWave() {
       this.autoNextWave = !this.autoNextWave;
       this.updateControlButtons();
-      this.setOperationHint(this.autoNextWave ? '自動開始ON：フェーズ開始から20秒後に次へ進みます' : '自動開始OFF');
+      this.setOperationHint(this.autoNextWave ? `自動開始ON：フェーズ開始から${this.getAutoIntervalSeconds()}秒後に次へ` : '自動開始OFF');
     },
 
     startNextWave(options = {}) {
@@ -1084,7 +1090,7 @@
 
         if (this.currentWave > 1) this.framesSinceWaveStart++;
         if (this.autoNextWave && this.currentWave <= this.maxWaveConfig && this.currentWave > 1) {
-          const autoIntervalFrames = 20 * 60;
+          const autoIntervalFrames = this.getAutoIntervalSeconds() * 60;
           const remainingFrames = autoIntervalFrames - this.framesSinceWaveStart;
           if (remainingFrames <= 180 && remainingFrames > 0 && this.framesSinceWaveStart % 60 === 0) {
             this.setOperationHint(`自動開始まで ${Math.ceil(remainingFrames / 60)} 秒`);
