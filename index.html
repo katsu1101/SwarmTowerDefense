@@ -1413,12 +1413,14 @@
         }
       }
 
-      const key = `${radius}_${colorKey}`;
+      const key = `${radius}_${colorKey}_${enemy.isBoss ? 'boss' : 'normal'}`;
 
       if (!this.textureCache.has(key)) {
         const gfx = new PIXI.Graphics();
+        const lineWidth = enemy.isBoss ? 3 : 1.8;
+        gfx.lineStyle(lineWidth, 0xffffff, 0.9);
         gfx.beginFill((rgb[0] << 16) | (rgb[1] << 8) | rgb[2]);
-        gfx.drawCircle(radius, radius, radius);
+        gfx.drawCircle(radius + lineWidth, radius + lineWidth, radius);
         gfx.endFill();
         this.textureCache.set(key, this.app.renderer.generateTexture(gfx));
       }
