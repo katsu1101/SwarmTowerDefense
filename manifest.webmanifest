@@ -7,7 +7,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "landscape",
   "background_color": "#121216",
   "theme_color": "#121216",
   "categories": [
@@ -41,13 +41,6 @@
       "type": "image/png",
       "form_factor": "wide",
       "label": "Swarm Tower Defenseのゲーム画面"
-    },
-    {
-      "src": "./screenshot-narrow.png",
-      "sizes": "720x1280",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Swarm Tower Defenseのスマートフォン向けゲーム画面"
     }
   ]
 }

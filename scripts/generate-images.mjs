@@ -242,6 +242,5 @@ export async function generateImages(outputDirectory) {
     drawIcon(180).save(`${outputDirectory}/apple-touch-icon.png`),
     drawSocialPreview().save(`${outputDirectory}/social-preview.png`),
     drawScreenshot(1280, 720, false).save(`${outputDirectory}/screenshot-wide.png`),
-    drawScreenshot(720, 1280, true).save(`${outputDirectory}/screenshot-narrow.png`),
   ]);
 }
