@@ -53,7 +53,7 @@
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            padding: 10px;
+            padding: 6px;
             background-color: #121216;
             color: #fff;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -144,15 +144,16 @@
             display: none;
             flex-direction: column;
             align-items: center;
-            width: min(560px, 100%);
+            width: min(720px, 100%, calc((100dvh - 176px) * 4 / 3));
+            min-width: min(320px, 100%);
         }
 
         #ui-container {
             width: 100%;
-            margin-bottom: 8px;
+            margin-bottom: 4px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
         }
         #ui {
             display: flex;
@@ -171,11 +172,12 @@
             white-space: nowrap;
         }
         .gold-text { color: #ffcc00; font-weight: bold; font-size: 12px; }
-        .bar-wrapper { display: flex; flex-direction: column; gap: 3px; }
+        .bars-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .bar-wrapper { display: flex; flex-direction: column; gap: 2px; }
         .bar-label { font-size: 10px; color: #aaa; display: flex; justify-content: space-between; }
         .progress-bar-container {
             width: 100%;
-            height: 7px;
+            height: 6px;
             background-color: #2a2a35;
             border-radius: 4px;
             overflow: hidden;
@@ -213,9 +215,11 @@
         #control-bar {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 4px;
             align-items: center;
             font-size: 11px;
+            width: 100%;
+            margin-bottom: 4px;
         }
         #control-bar button[aria-pressed="true"] {
             background-color: #ffcc00;
@@ -231,13 +235,8 @@
             color: #aee9ff;
         }
         #speed-btn {
-            min-width: 96px;
-            padding: 6px 14px;
-            font-size: 15px;
-            font-weight: bold;
             color: #000;
             background-color: #00ffcc;
-            border: 2px solid #fff;
         }
         #speed-btn[data-speed="2"] { background-color: #ffcc00; }
         #speed-btn[data-speed="3"] { background-color: #ff6699; color: #fff; }
@@ -411,7 +410,7 @@
         .upgrade-btn.maxlevel { background: #3a2a1a; border-color: #ffaa00; padding: 4px 6px; }
         .upgrade-btn.sell { margin-top: 1px; border-color: #ff4455; background: #3a1a22; padding: 4px 6px; }
 
-        .info { font-size: 11px; color: #aaa; margin-top: 6px; text-align: center; line-height: 1.4; }
+        .info { font-size: 11px; color: #aaa; margin-top: 4px; text-align: center; line-height: 1.4; }
         #game-container canvas {
             display: block;
             width: 100% !important;
@@ -495,6 +494,7 @@
             <div>残り: <span id="enemy-count" style="color: #00ffcc; font-weight: bold;">0</span></div>
             <div>撃破: <span id="kill-count" style="color: #ff3366; font-weight: bold;">0</span></div>
         </div>
+        <div class="bars-row">
         <div class="bar-wrapper">
             <div class="bar-label"><span>ライフ残量</span><span id="life-text">20 / 20</span></div>
             <div class="progress-bar-container"><div id="life-bar"></div></div>
@@ -502,6 +502,7 @@
         <div class="bar-wrapper">
             <div class="bar-label"><span id="progress-mode-title">進行度</span><span id="game-progress-text">1%</span></div>
             <div class="progress-bar-container"><div id="game-progress-bar"></div></div>
+        </div>
         </div>
     </div>
 
