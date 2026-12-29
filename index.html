@@ -222,8 +222,13 @@
             color: #000;
         }
         #operation-hint {
+            flex: 1 1 100%;
+            height: 1.3em;
+            line-height: 1.3em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             color: #aee9ff;
-            min-height: 1.2em;
         }
         #speed-btn {
             min-width: 96px;
@@ -734,7 +739,8 @@
       pauseBtn.textContent = this.isPaused ? '▶ 再開' : '⏸ 一時停止';
       pauseBtn.setAttribute('aria-pressed', String(this.isPaused));
       const speedBtn = document.getElementById('speed-btn');
-      speedBtn.textContent = `⏩ 速度 ×${this.gameSpeed}`;
+      speedBtn.textContent = `速度 ${'▶'.repeat(this.gameSpeed)}`;
+      speedBtn.setAttribute('aria-label', `ゲーム速度 ${this.gameSpeed}倍`);
       speedBtn.dataset.speed = String(this.gameSpeed);
       const autoBtn = document.getElementById('auto-wave-btn');
       autoBtn.textContent = `自動で次のフェーズ: ${this.autoNextWave ? 'ON' : 'OFF'}`;
@@ -745,19 +751,19 @@
       if (!this.isRunning || this.life <= 0 || this.isGameCleared) return;
       this.isPaused = !this.isPaused;
       this.updateControlButtons();
-      this.setOperationHint(this.isPaused ? '一時停止中です。配置や進化はできます' : '再開しました');
+      this.setOperationHint(this.isPaused ? '一時停止中：配置や進化ができます' : '再開しました');
     },
 
     cycleSpeed() {
       this.gameSpeed = this.gameSpeed >= 3 ? 1 : this.gameSpeed + 1;
       this.updateControlButtons();
-      this.setOperationHint(`ゲーム速度を ×${this.gameSpeed} にしました`);
+      this.setOperationHint(`速度 ${'▶'.repeat(this.gameSpeed)}（${this.gameSpeed}倍）`);
     },
 
     toggleAutoNextWave() {
       this.autoNextWave = !this.autoNextWave;
       this.updateControlButtons();
-      this.setOperationHint(this.autoNextWave ? '敵がいなくなると自動で次のフェーズを開始します' : '自動開始をOFFにしました');
+      this.setOperationHint(this.autoNextWave ? '自動開始ON：敵がいなくなると次へ進みます' : '自動開始OFF');
     },
 
     startNextWave(options = {}) {
@@ -809,7 +815,7 @@
       this.isPointerDown = false;
       this.lastPlacedCell = null;
       this.updateControlButtons();
-      this.setOperationHint('一時停止中です。砲台を配置してから「再開」を押してください');
+      this.setOperationHint('一時停止中：配置後に「再開」を押してください');
       document.getElementById('gameover-modal').style.display = 'none';
       this.textureCache.clear();
 
@@ -1002,7 +1008,7 @@
               document.getElementById('gameover-kills').textContent = this.killCount;
               document.getElementById('gameover-gold').textContent = this.gold;
               document.getElementById('gameover-modal').style.display = 'flex';
-              this.setOperationHint('ゲームオーバーです。「最初から」で再挑戦できます');
+              this.setOperationHint('ゲームオーバー：「最初から」で再挑戦');
               return;
             }
           }
@@ -1381,7 +1387,7 @@
       this.grid[gy][gx] = 1;
       if (!this.isPathValid()) {
         this.grid[gy][gx] = 0;
-        this.setOperationHint('敵の進路をふさいでしまうため配置できません');
+        this.setOperationHint('進路をふさぐため配置できません');
         return false;
       }
 
@@ -1403,7 +1409,7 @@
       this.updateTowerGraphics(tower);
       this.towers.push(tower);
       SoundSystem.upgrade();
-      this.setOperationHint('砲台を配置しました。クリックすると進化できます');
+      this.setOperationHint('砲台を配置しました（クリックで進化）');
       return true;
     },
 
