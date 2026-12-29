@@ -487,7 +487,7 @@
             <button id="next-wave-btn">次のフェーズ</button>
             <button id="pause-btn" type="button" aria-pressed="false">⏸ 一時停止</button>
             <button id="speed-btn" type="button">▶ 速度 1x</button>
-            <button id="auto-wave-btn" type="button" aria-pressed="false">自動で次のフェーズ: OFF</button>
+            <button id="auto-wave-btn" type="button" aria-pressed="true">自動で次のフェーズ: ON</button>
             <span id="operation-hint" aria-live="polite">空きマスをクリックして砲台を配置（50G）</span>
         </div>
         <div class="bar-wrapper">
@@ -665,8 +665,8 @@
     isRunning: false,
     isPaused: false,
     gameSpeed: 1,
-    autoNextWave: false,
-    autoWaitFrames: 0,
+    autoNextWave: true,
+    framesSinceWaveStart: 0,
     isPointerDown: false,
     lastPlacedCell: null,
     life: 20,
@@ -770,8 +770,7 @@
     toggleAutoNextWave() {
       this.autoNextWave = !this.autoNextWave;
       this.updateControlButtons();
-      this.autoWaitFrames = 0;
-      this.setOperationHint(this.autoNextWave ? '自動開始ON：倒し終わって3秒後に次へ進みます' : '自動開始OFF');
+      this.setOperationHint(this.autoNextWave ? '自動開始ON：フェーズ開始から20秒後に次へ進みます' : '自動開始OFF');
     },
 
     startNextWave(options = {}) {
@@ -789,7 +788,7 @@
       this.totalAllWaveEnemies += count;
       SoundSystem.waveStart();
       this.currentWave++;
-      this.autoWaitFrames = 0;
+      this.framesSinceWaveStart = 0;
       this.updateControlButtons();
       document.getElementById('wave-count').textContent = Math.min(this.maxWaveConfig, this.currentWave);
       this.setOperationHint(`フェーズ ${waveNum} を開始しました`);
@@ -1083,18 +1082,16 @@
           this.triggerVictory();
         }
 
-        if (this.autoNextWave && this.activeWaves.length === 0 && this.enemies.length === 0 && this.currentWave <= this.maxWaveConfig && this.currentWave > 1) {
-          this.autoWaitFrames++;
-          const remainingSeconds = Math.ceil((180 - this.autoWaitFrames) / 60);
-          if (this.autoWaitFrames % 60 === 1) {
-            this.setOperationHint(`自動開始まで ${remainingSeconds} 秒`);
+        if (this.currentWave > 1) this.framesSinceWaveStart++;
+        if (this.autoNextWave && this.currentWave <= this.maxWaveConfig && this.currentWave > 1) {
+          const autoIntervalFrames = 20 * 60;
+          const remainingFrames = autoIntervalFrames - this.framesSinceWaveStart;
+          if (remainingFrames <= 180 && remainingFrames > 0 && this.framesSinceWaveStart % 60 === 0) {
+            this.setOperationHint(`自動開始まで ${Math.ceil(remainingFrames / 60)} 秒`);
           }
-          if (this.autoWaitFrames >= 180) {
-            this.autoWaitFrames = 0;
+          if (remainingFrames <= 0) {
             this.startNextWave({ keepSelection: true });
           }
-        } else {
-          this.autoWaitFrames = 0;
         }
 
         document.getElementById('enemy-count').textContent = this.enemies.length;
