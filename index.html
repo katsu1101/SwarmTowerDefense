@@ -751,6 +751,7 @@
     bulletPool: [],
     activeWaves: [],
     victoryParticles: [],
+    areaEffects: [],
     selectedTower: null,
     goldDirty: false,
     progressDirty: false,
@@ -894,7 +895,7 @@
       this.activeWaves = [];
       this.enemies = []; this.enemyPool = [];
       this.bullets = []; this.bulletPool = [];
-      this.towers = []; this.victoryParticles = [];
+      this.towers = []; this.victoryParticles = []; this.areaEffects = [];
       this.selectedTower = null;
       this.isPaused = true;
       this.isPointerDown = false;
@@ -1047,7 +1048,20 @@
         if (this.life <= 0 || this.isGameCleared) return;
 
         if (this.activeWaves.length > 0) {
-          for (const w of this.activeWaves) {
+          for (let i = this.areaEffects.length - 1; i >= 0; i--) {
+          const fx = this.areaEffects[i];
+          fx.life--;
+          const progress = 1 - fx.life / fx.maxLife;
+          const radius = fx.startRadius + (fx.endRadius - fx.startRadius) * progress;
+          fx.gfx.clear();
+          fx.gfx.lineStyle(2.5 / this.scaleX, fx.color, 0.85 * (1 - progress));
+          fx.gfx.beginFill(fx.color, 0.16 * (1 - progress));
+          fx.gfx.drawCircle(fx.x, fx.y, radius);
+          fx.gfx.endFill();
+          if (fx.life <= 0) { this.fxContainer.removeChild(fx.gfx); fx.gfx.destroy(); this.areaEffects.splice(i, 1); }
+        }
+
+        for (const w of this.activeWaves) {
             if (w.enemiesToSpawn > 0) { this.spawnEnemy(w); this.spawnEnemy(w); this.spawnEnemy(w); }
           }
         }
@@ -1103,11 +1117,13 @@
           t.cooldown--;
           const rangeSq = t.range * t.range;
           if (t.type === 'aoe_aura' && frameCount % 20 === 0) {
+            let hitAny = false;
             for (let i = this.enemies.length - 1; i >= 0; i--) {
               const e = this.enemies[i];
               if ((e.x - startPxX) ** 2 + (e.y - startPxY) ** 2 < invRadiusSq) continue;
-              if ((e.x - t.x) ** 2 + (e.y - t.y) ** 2 <= rangeSq) this.applyHit(e, t.type, t.damage, 0, 0);
+              if ((e.x - t.x) ** 2 + (e.y - t.y) ** 2 <= rangeSq) { hitAny = true; this.applyHit(e, t.type, t.damage, 0, 0); }
             }
+            if (hitAny) this.spawnAreaEffect(t.x, t.y, t.range * 0.35, t.range, 0xcc66ff, 16);
           }
           let bestTarget = (t.currentTarget && t.currentTarget.alive) ? t.currentTarget : null;
           if (bestTarget && (bestTarget.x - t.x) ** 2 + (bestTarget.y - t.y) ** 2 > rangeSq) bestTarget = null;
@@ -1147,6 +1163,9 @@
               if (targetE && targetE.alive && (targetE.x - hx) ** 2 + (targetE.y - hy) ** 2 <= b.splashRadius * b.splashRadius) {
                 this.applyHit(targetE, b.towerType, b.damage, b.shredAmount, b.slowPower);
               }
+            }
+            if (b.towerType === 'aoe_splash') {
+              this.spawnAreaEffect(hx, hy, 10, b.splashRadius, 0xff9933, 14);
             }
             SoundSystem.hit();
             this.recycleBullet(b, i);
@@ -1430,6 +1449,13 @@
       this.enemies.pop();
       this.totalProcessedEnemies++;
       this.progressDirty = true;
+    },
+
+    spawnAreaEffect(x, y, startRadius, endRadius, color, life) {
+      if (!this.fxContainer || this.areaEffects.length > 60) return;
+      const gfx = new PIXI.Graphics();
+      this.fxContainer.addChild(gfx);
+      this.areaEffects.push({ gfx, x, y, startRadius, endRadius, color, life, maxLife: life });
     },
 
     fireBullet(tower, target) {
