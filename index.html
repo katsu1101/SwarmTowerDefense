@@ -478,13 +478,13 @@
     <div id="ui-container">
         <div id="ui">
             <button id="home-return-btn">🏠 モード選択</button>
-            <button id="next-wave-btn">次のフェーズ</button>
             <div>所持金: <span id="gold-count" class="gold-text">500 G</span></div>
             <div>到達: <span id="wave-count" style="color: #ffcc00; font-weight: bold;">1</span>/<span id="max-wave-text">100</span></div>
             <div>残り: <span id="enemy-count" style="color: #00ffcc; font-weight: bold;">0</span></div>
             <div>撃破: <span id="kill-count" style="color: #ff3366; font-weight: bold;">0</span></div>
         </div>
         <div id="control-bar">
+            <button id="next-wave-btn">次のフェーズ</button>
             <button id="pause-btn" type="button" aria-pressed="false">⏸ 一時停止</button>
             <button id="speed-btn" type="button">▶ 速度 1x</button>
             <button id="auto-wave-btn" type="button" aria-pressed="false">自動で次のフェーズ: OFF</button>
@@ -751,7 +751,11 @@
       if (!this.isRunning || this.life <= 0 || this.isGameCleared) return;
       this.isPaused = !this.isPaused;
       this.updateControlButtons();
-      this.setOperationHint(this.isPaused ? '一時停止中：配置や進化ができます' : '再開しました');
+      if (!this.isPaused && this.currentWave === 1 && this.activeWaves.length === 0 && this.enemies.length === 0) {
+        this.startNextWave({ keepSelection: true });
+      } else {
+        this.setOperationHint(this.isPaused ? '一時停止中：配置や進化ができます' : '再開しました');
+      }
     },
 
     cycleSpeed() {
