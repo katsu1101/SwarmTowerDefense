@@ -595,6 +595,13 @@
 <script>
   const SoundSystem = {
     ctx: null,
+    lastPlayedAt: {},
+    canPlay(name, intervalMs) {
+      const now = performance.now();
+      if (now - (this.lastPlayedAt[name] || 0) < intervalMs) return false;
+      this.lastPlayedAt[name] = now;
+      return true;
+    },
     init() {
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -619,8 +626,8 @@
       osc.start(now);
       osc.stop(now + duration);
     },
-    shoot() { this.playTone('sawtooth', 600, 150, 0.07, 0.03); },
-    hit() { this.playTone('triangle', 140, 40, 0.04, 0.04); },
+    shoot() { if (this.canPlay('shoot', 60)) this.playTone('sawtooth', 600, 150, 0.07, 0.03); },
+    hit() { if (this.canPlay('hit', 60)) this.playTone('triangle', 140, 40, 0.04, 0.04); },
     upgrade() { this.playTone('sine', 400, 800, 0.2, 0.12); },
     sell() { this.playTone('sawtooth', 500, 200, 0.15, 0.1); },
     waveStart() {
@@ -640,7 +647,7 @@
       osc.stop(now + 0.3);
     },
     defeat(isBoss = false) {
-      if (!this.ctx) return;
+      if (!this.ctx || (!isBoss && !this.canPlay('defeat', 80))) return;
       const duration = isBoss ? 0.3 : 0.12;
       const buffer = this.ctx.createBuffer(1, this.ctx.sampleRate * duration, this.ctx.sampleRate);
       const data = buffer.getChannelData(0);
@@ -722,6 +729,8 @@
     activeWaves: [],
     victoryParticles: [],
     selectedTower: null,
+    goldDirty: false,
+    progressDirty: false,
     textureCache: new Map(),
     bulletTexture: null,
 
@@ -826,7 +835,8 @@
         waveNumber: waveNum, enemiesToSpawn: count, totalEnemies: count,
         minHp: Math.floor(8 + waveNum * 1.5), maxHp: Math.floor(18 + waveNum * 6 + Math.pow(waveNum, 1.2) * 0.8),
         minSpeed: Math.min(1.2, 0.45 + waveNum * 0.005), maxSpeed: Math.min(2.0, 0.85 + waveNum * 0.01),
-        maxDef: Math.floor(waveNum * 0.25)
+        maxDef: Math.floor(waveNum * 0.25),
+        aliveCount: 0
       });
       this.totalAllWaveEnemies += count;
       SoundSystem.waveStart();
@@ -1023,6 +1033,7 @@
         const startPxX = startX * this.TILE_SIZE + this.TILE_SIZE / 2;
         const startPxY = startY * this.TILE_SIZE + this.TILE_SIZE / 2;
         const invRadius = this.TILE_SIZE * 2.5;
+        const invRadiusSq = invRadius * invRadius;
 
         for (let i = this.enemies.length - 1; i >= 0; i--) {
           const e = this.enemies[i];
@@ -1031,11 +1042,9 @@
             e.speed = e.baseSpeed * e.slowFactor;
             if (e.slowTimer <= 0) {
               e.speed = e.baseSpeed;
+              this.updateEnemyVisual(e, e.waveRef.maxHp);
             }
           }
-
-          // 毎フレーム常に最新の見た目（デバフ状態）を判定・反映する
-          this.updateEnemyVisual(e, e.waveRef.maxHp);
 
           const gx = Math.floor(e.x / this.TILE_SIZE), gy = Math.floor(e.y / this.TILE_SIZE);
           if (gx >= 0 && gx < this.COLS && gy >= 0 && gy < this.ROWS) {
@@ -1043,7 +1052,7 @@
             e.x += dir.x * e.speed; e.y += dir.y * e.speed;
           }
           e.sprite.x = e.x; e.sprite.y = e.y;
-          e.sprite.alpha = (Math.hypot(e.x - startPxX, e.y - startPxY) < invRadius) ? 0.4 : 1.0;
+          e.sprite.alpha = ((e.x - startPxX) ** 2 + (e.y - startPxY) ** 2 < invRadiusSq) ? 0.4 : 1.0;
 
           if (gx === this.COLS - 1 && gy === startY) {
             this.life -= (e.isBoss ? 5 : 1);
@@ -1066,25 +1075,35 @@
           }
         }
 
-        for (const t of this.towers) {
+        for (let towerIndex = 0; towerIndex < this.towers.length; towerIndex++) {
+          const t = this.towers[towerIndex];
           t.cooldown--;
+          const rangeSq = t.range * t.range;
           if (t.type === 'aoe_aura' && frameCount % 20 === 0) {
             for (let i = this.enemies.length - 1; i >= 0; i--) {
               const e = this.enemies[i];
-              if (Math.hypot(e.x - startPxX, e.y - startPxY) < invRadius) continue;
-              if (Math.hypot(e.x - t.x, e.y - t.y) <= t.range) this.applyHit(e, t.type, t.damage, 0, 0);
+              if ((e.x - startPxX) ** 2 + (e.y - startPxY) ** 2 < invRadiusSq) continue;
+              if ((e.x - t.x) ** 2 + (e.y - t.y) ** 2 <= rangeSq) this.applyHit(e, t.type, t.damage, 0, 0);
             }
           }
-          let bestTarget = null, bestMetric = -Infinity, minSq = t.range * t.range;
-          for (const e of this.enemies) {
-            if (Math.hypot(e.x - startPxX, e.y - startPxY) < invRadius) continue;
-            const distSq = (e.x - t.x) ** 2 + (e.y - t.y) ** 2;
-            if (distSq <= t.range * t.range) {
-              if (t.type === 'shredder' && e.def * 10000 - distSq > bestMetric) { bestMetric = e.def * 10000 - distSq; bestTarget = e; }
-              else if (t.type === 'slow' && e.speed * 10000 - distSq > bestMetric) { bestMetric = e.speed * 10000 - distSq; bestTarget = e; }
-              else if (t.type === 'half_hp' && e.hp * 10000 - distSq > bestMetric) { bestMetric = e.hp * 10000 - distSq; bestTarget = e; }
-              else if (distSq <= minSq) { minSq = distSq; bestTarget = e; }
+          let bestTarget = (t.currentTarget && t.currentTarget.alive) ? t.currentTarget : null;
+          if (bestTarget && (bestTarget.x - t.x) ** 2 + (bestTarget.y - t.y) ** 2 > rangeSq) bestTarget = null;
+          const shouldSearch = !bestTarget || (frameCount + towerIndex) % 4 === 0;
+          if (shouldSearch && t.type !== 'aoe_aura') {
+            let bestMetric = -Infinity, minSq = rangeSq;
+            let found = null;
+            for (const e of this.enemies) {
+              if ((e.x - startPxX) ** 2 + (e.y - startPxY) ** 2 < invRadiusSq) continue;
+              const distSq = (e.x - t.x) ** 2 + (e.y - t.y) ** 2;
+              if (distSq <= rangeSq) {
+                if (t.type === 'shredder' && e.def * 10000 - distSq > bestMetric) { bestMetric = e.def * 10000 - distSq; found = e; }
+                else if (t.type === 'slow' && e.speed * 10000 - distSq > bestMetric) { bestMetric = e.speed * 10000 - distSq; found = e; }
+                else if (t.type === 'half_hp' && e.hp * 10000 - distSq > bestMetric) { bestMetric = e.hp * 10000 - distSq; found = e; }
+                else if (distSq <= minSq) { minSq = distSq; found = e; }
+              }
             }
+            bestTarget = found;
+            t.currentTarget = found;
           }
           if (bestTarget && t.turretContainer) {
             t.turretContainer.rotation = Math.atan2(bestTarget.y - t.y, bestTarget.x - t.x);
@@ -1094,7 +1113,7 @@
 
         for (let i = this.bullets.length - 1; i >= 0; i--) {
           const b = this.bullets[i];
-          if (!this.enemies.includes(b.target) || Math.hypot(b.target.x - startPxX, b.target.y - startPxY) < invRadius) {
+          if (!b.target.alive || (b.target.x - startPxX) ** 2 + (b.target.y - startPxY) ** 2 < invRadiusSq) {
             this.recycleBullet(b, i); continue;
           }
           const dx = b.target.x - b.x, dy = b.target.y - b.y, dist = Math.hypot(dx, dy);
@@ -1102,7 +1121,7 @@
             const hx = b.target.x, hy = b.target.y;
             for (let ei = this.enemies.length - 1; ei >= 0; ei--) {
               const targetE = this.enemies[ei];
-              if (targetE && Math.hypot(targetE.x - hx, targetE.y - hy) <= b.splashRadius) {
+              if (targetE && targetE.alive && (targetE.x - hx) ** 2 + (targetE.y - hy) ** 2 <= b.splashRadius * b.splashRadius) {
                 this.applyHit(targetE, b.towerType, b.damage, b.shredAmount, b.slowPower);
               }
             }
@@ -1116,7 +1135,7 @@
 
         for (let i = this.activeWaves.length - 1; i >= 0; i--) {
           const w = this.activeWaves[i];
-          if (w.enemiesToSpawn === 0 && this.enemies.filter(e => e.waveRef === w).length === 0) {
+          if (w.enemiesToSpawn === 0 && w.aliveCount === 0) {
             this.activeWaves.splice(i, 1);
           }
         }
@@ -1143,8 +1162,12 @@
           }
         }
 
-        document.getElementById('enemy-count').textContent = this.enemies.length;
-        document.getElementById('kill-count').textContent = this.killCount;
+        if (frameCount % 10 === 0) {
+          document.getElementById('enemy-count').textContent = this.enemies.length;
+          document.getElementById('kill-count').textContent = this.killCount;
+          if (this.goldDirty) { this.goldDirty = false; this.updateGoldUI(); }
+          if (this.progressDirty) { this.progressDirty = false; this.updateProgressBar(); }
+        }
       };
 
       this.app.ticker.add(() => {
@@ -1305,6 +1328,8 @@
       enemy.slowFactor = 1.0;
       enemy.isBoss = isBoss;
       enemy.waveRef = wave;
+      enemy.alive = true;
+      wave.aliveCount++;
 
       const baseReward = Math.max(1, Math.floor((12 + hp * 0.15 + initialDef * 0.8) * 0.1));
       enemy.rewardGold = isBoss ? Math.floor((baseReward * 4.5 + 200) * 0.1) : baseReward;
@@ -1315,6 +1340,7 @@
       enemy.sprite.x = enemy.x; enemy.sprite.y = enemy.y;
 
       this.enemyContainer.addChild(enemy.sprite);
+      enemy.index = this.enemies.length;
       this.enemies.push(enemy);
     },
 
@@ -1372,10 +1398,15 @@
       if (e.sprite && e.sprite.parent) {
         this.enemyContainer.removeChild(e.sprite);
       }
+      e.alive = false;
+      if (e.waveRef) e.waveRef.aliveCount--;
       this.enemyPool.push(e);
-      this.enemies.splice(i, 1);
+      const last = this.enemies[this.enemies.length - 1];
+      this.enemies[i] = last;
+      if (last) last.index = i;
+      this.enemies.pop();
       this.totalProcessedEnemies++;
-      this.updateProgressBar();
+      this.progressDirty = true;
     },
 
     fireBullet(tower, target) {
@@ -1430,15 +1461,12 @@
       // 被弾時・デバフ付与時に即時更新
       this.updateEnemyVisual(target, target.waveRef.maxHp);
 
-      if (target.hp <= 0) {
-        const i = this.enemies.indexOf(target);
-        if (i !== -1) {
-          SoundSystem.defeat(target.isBoss);
-          this.killCount += (target.isBoss ? 5 : 1);
-          this.gold += target.rewardGold;
-          this.updateGoldUI();
-          this.recycleEnemy(target, i);
-        }
+      if (target.hp <= 0 && target.alive) {
+        SoundSystem.defeat(target.isBoss);
+        this.killCount += (target.isBoss ? 5 : 1);
+        this.gold += target.rewardGold;
+        this.goldDirty = true;
+        this.recycleEnemy(target, target.index);
       }
     },
 
