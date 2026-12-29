@@ -1630,9 +1630,15 @@
       document.getElementById('sell-refund').textContent = `+${tower.totalSpentGold} G`;
 
       popup.style.display = 'flex';
+      popup.style.transform = '';
+      popup.style.transformOrigin = 'top left';
       const containerRect = document.getElementById('game-container').getBoundingClientRect();
-      const popupWidth = popup.offsetWidth;
-      const popupHeight = popup.offsetHeight;
+      const fitScale = Math.min(1,
+        (containerRect.width - 10) / popup.offsetWidth,
+        (containerRect.height - 10) / popup.offsetHeight);
+      if (fitScale < 1) popup.style.transform = `scale(${fitScale})`;
+      const popupWidth = popup.offsetWidth * fitScale;
+      const popupHeight = popup.offsetHeight * fitScale;
       const displayScaleX = containerRect.width / this.BASE_WIDTH;
       const displayScaleY = containerRect.height / this.BASE_HEIGHT;
       const scaledTowerX = tower.x * this.scaleX * displayScaleX;
