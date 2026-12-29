@@ -596,8 +596,8 @@
                 <button class="upgrade-btn range" data-type="range"><span class="btn-head"><span class="type">🎯 射程型</span><span class="key">3</span></span><span class="desc">射程145。遠くから攻撃できる</span></button>
                 <button class="upgrade-btn aoe_aura" data-type="aoe_aura"><span class="btn-head"><span class="type">🌀 範囲型</span><span class="key">4</span></span><span class="desc">射程75。範囲内の敵全員に定期ダメージ</span></button>
                 <button class="upgrade-btn aoe_splash" data-type="aoe_splash"><span class="btn-head"><span class="type">🔥 爆発型</span><span class="key">5</span></span><span class="desc">着弾時に周囲の敵も巻き込む</span></button>
-                <button class="upgrade-btn shredder" data-type="shredder"><span class="btn-head"><span class="type">🛡️ 防御低下</span><span class="key">6</span></span><span class="desc">敵の防御を下げ、硬い敵を優先攻撃</span></button>
-                <button class="upgrade-btn slow" data-type="slow"><span class="btn-head"><span class="type">❄️ 速度低下</span><span class="key">7</span></span><span class="desc">敵を遅くし、速い敵を優先攻撃</span></button>
+                <button class="upgrade-btn shredder" data-type="shredder"><span class="btn-head"><span class="type">🛡️ 防御低下</span><span class="key">6</span></span><span class="desc">周囲の敵の防御を下げ、硬い敵を優先攻撃</span></button>
+                <button class="upgrade-btn slow" data-type="slow"><span class="btn-head"><span class="type">❄️ 速度低下</span><span class="key">7</span></span><span class="desc">周囲の敵を遅くし、速い敵を優先攻撃</span></button>
                 <button class="upgrade-btn half_hp" data-type="half_hp"><span class="btn-head"><span class="type">💀 HP半減</span><span class="key">8</span></span><span class="desc">敵のHPを半分に。HPの高い敵を優先</span></button>
             </div>
             <button class="upgrade-btn levelup" data-type="levelup" id="popup-levelup-btn" style="display:none;">
@@ -1153,6 +1153,10 @@
             }
             if (b.towerType === 'aoe_splash') {
               this.spawnAreaEffect(hx, hy, 10, b.splashRadius, 0xff9933, 14);
+            } else if (b.towerType === 'shredder') {
+              this.spawnAreaEffect(hx, hy, 6, b.splashRadius, 0xff4455, 12);
+            } else if (b.towerType === 'slow') {
+              this.spawnAreaEffect(hx, hy, 6, b.splashRadius, 0x33ccff, 12);
             }
             SoundSystem.hit();
             this.recycleBullet(b, i);
