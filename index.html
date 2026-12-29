@@ -592,7 +592,7 @@
             <div class="upgrade-section-label" id="evolve-section-label">進化先を選ぶ（80G・変更不可）</div>
             <div id="popup-evolve-options">
                 <button class="upgrade-btn heavy" data-type="heavy"><span class="btn-head"><span class="type">💥 攻撃型</span><span class="key">1</span></span><span class="desc">射程85。防御の高い敵に1.3倍ダメージ</span></button>
-                <button class="upgrade-btn rapid" data-type="rapid"><span class="btn-head"><span class="type">⚡ 連射型</span><span class="key">2</span></span><span class="desc">Lvアップで射程が大きく伸びる</span></button>
+                <button class="upgrade-btn rapid" data-type="rapid"><span class="btn-head"><span class="type">⚡ 連射型</span><span class="key">2</span></span><span class="desc">発射間隔が約半分。Lvアップで射程も伸びる</span></button>
                 <button class="upgrade-btn range" data-type="range"><span class="btn-head"><span class="type">🎯 射程型</span><span class="key">3</span></span><span class="desc">射程145。遠くから攻撃できる</span></button>
                 <button class="upgrade-btn aoe_aura" data-type="aoe_aura"><span class="btn-head"><span class="type">🌀 範囲型</span><span class="key">4</span></span><span class="desc">射程75。範囲内の敵全員に定期ダメージ</span></button>
                 <button class="upgrade-btn aoe_splash" data-type="aoe_splash"><span class="btn-head"><span class="type">🔥 爆発型</span><span class="key">5</span></span><span class="desc">着弾時に周囲の敵も巻き込む</span></button>
@@ -1582,7 +1582,7 @@
       document.getElementById('upgrade-popup-title').textContent =
         `${typeNames[tower.type] || '砲台'} Lv${tower.level}${levelPips}`;
       document.getElementById('upgrade-popup-stats').innerHTML =
-        `攻撃 <b>${tower.damage}</b>　射程 <b>${tower.range}</b>`;
+        `攻撃 <b>${tower.damage}</b>　射程 <b>${tower.range}</b>　発射 <b>毎秒約${(60 / tower.fireRate).toFixed(1)}発</b>`;
       document.getElementById('upgrade-popup-gold').textContent = `所持金 ${this.gold} G`;
 
       if (tower.type === 'normal') {
@@ -1828,6 +1828,7 @@
           if (type === 'range') t.range = 145;
           else if (type === 'heavy') t.range = 85;
           else if (type === 'aoe_aura') t.range = 75;
+          if (type === 'rapid') t.fireRate = 8;
           SoundSystem.upgrade();
           GameApp.updateTowerGraphics(t);
           GameApp.updateGoldUI();
