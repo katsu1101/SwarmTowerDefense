@@ -266,15 +266,17 @@
             display: none;
             flex-direction: column;
             align-items: center;
-            gap: 12px;
-            padding: 24px 32px;
+            gap: 8px;
+            padding: 16px 24px;
+            max-height: calc(100% - 16px);
+            overflow-y: auto;
             background: rgba(18, 18, 22, 0.94);
             border: 2px solid #ff3355;
             border-radius: 12px;
             text-align: center;
         }
         .gameover-title {
-            font-size: 30px;
+            font-size: clamp(22px, 5vw, 30px);
             font-weight: bold;
             color: #ff3355;
         }
@@ -315,17 +317,20 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 8px;
+            padding: 10px;
+            overflow-y: auto;
             z-index: 300;
         }
         .victory-title {
-            font-size: 36px;
+            font-size: clamp(22px, 6vw, 36px);
             font-weight: 900;
             background: linear-gradient(45deg, #ffcc00, #ff8800, #00ffcc, #ff00ff);
             background-size: 300% 300%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             animation: rainbowGlow 3s ease infinite;
-            margin: 0 0 10px 0;
+            margin: 0;
             text-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
         }
         @keyframes rainbowGlow {
@@ -338,15 +343,15 @@
             border: 2px solid #ffcc00;
             box-shadow: 0 0 25px rgba(255, 204, 0, 0.3);
             border-radius: 8px;
-            padding: 16px 24px;
+            padding: 10px 20px;
             text-align: center;
             font-size: 13px;
-            line-height: 1.8;
-            margin-bottom: 16px;
+            line-height: 1.55;
+            margin-bottom: 0;
         }
         .victory-stats span { color: #ffcc00; font-weight: bold; font-size: 15px; }
-        .victory-buttons { display: flex; gap: 12px; }
-        .victory-btn { padding: 10px 20px; font-size: 13px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .victory-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+        .victory-btn { padding: 8px 16px; font-size: 13px; border-radius: 6px; cursor: pointer; font-weight: bold; }
 
         #upgrade-popup {
             position: absolute;
