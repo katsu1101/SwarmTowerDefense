@@ -53,7 +53,7 @@
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            padding: 10px;
+            padding: 6px;
             background-color: #121216;
             color: #fff;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -68,16 +68,17 @@
 
         #home-screen {
             width: min(580px, 100%);
-            height: min(560px, calc(100dvh - 20px));
-            overflow-y: auto;
+            height: min(560px, calc(100dvh - 12px));
+            overflow: hidden;
             background: #1e1e24;
             border: 2px solid #333;
             border-radius: 8px;
-            padding: 20px;
+            padding: 14px 18px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-start;
+            gap: 8px;
             box-shadow: 0 0 25px rgba(0,0,0,0.8);
             text-align: center;
         }
@@ -96,9 +97,11 @@
         .mode-select-container {
             width: 100%;
             display: flex;
+            flex: 1;
+            min-height: 0;
             flex-direction: column;
-            gap: 8px;
-            margin: 10px 0;
+            gap: 6px;
+            margin: 0;
         }
 
         .mode-card {
@@ -108,7 +111,9 @@
             background: #121216;
             border: 1px solid #334;
             border-radius: 6px;
-            padding: 10px 14px;
+            flex: 1;
+            min-height: 0;
+            padding: 8px 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -144,15 +149,16 @@
             display: none;
             flex-direction: column;
             align-items: center;
-            width: min(560px, 100%);
+            width: min(720px, 100%, calc((100dvh - 140px) * 4 / 3));
+            min-width: min(320px, 100%);
         }
 
         #ui-container {
             width: 100%;
-            margin-bottom: 8px;
+            margin-bottom: 4px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 4px;
         }
         #ui {
             display: flex;
@@ -171,11 +177,12 @@
             white-space: nowrap;
         }
         .gold-text { color: #ffcc00; font-weight: bold; font-size: 12px; }
-        .bar-wrapper { display: flex; flex-direction: column; gap: 3px; }
+        .bars-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .bar-wrapper { display: flex; flex-direction: column; gap: 2px; }
         .bar-label { font-size: 10px; color: #aaa; display: flex; justify-content: space-between; }
         .progress-bar-container {
             width: 100%;
-            height: 7px;
+            height: 6px;
             background-color: #2a2a35;
             border-radius: 4px;
             overflow: hidden;
@@ -210,8 +217,79 @@
         button:disabled { background-color: #444; color: #888; cursor: not-allowed; transform: none; }
         #home-return-btn { background-color: #333344; color: #aaa; border: 1px solid #555; }
         #home-return-btn:hover { background-color: #444455; color: #fff; }
+        #control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            row-gap: 2px;
+            gap: 4px;
+            align-items: center;
+            font-size: 11px;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+        #control-bar button {
+            flex: 0 1 auto;
+            padding: 6px 7px;
+        }
+        #control-bar button[aria-pressed="true"] {
+            background-color: #ffcc00;
+            color: #000;
+        }
+        #operation-hint {
+            flex: 1 1 100%;
+            height: 1.3em;
+            line-height: 1.3em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #aee9ff;
+        }
+        #speed-btn {
+            color: #000;
+            background-color: #00ffcc;
+        }
+        #speed-btn[data-speed="2"] { background-color: #ffcc00; }
+        #speed-btn[data-speed="3"] { background-color: #ff6699; color: #fff; }
+        #auto-progress {
+            flex: 1 1 100%;
+            height: 6px;
+            background: #2a2a35;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        #auto-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ffcc, #ffcc00, #ff6699);
+        }
+        #gameover-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 30;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 18px;
+            max-width: calc(100% - 16px);
+            max-height: calc(100% - 16px);
+            overflow: hidden;
+            background: rgba(18, 18, 22, 0.94);
+            border: 2px solid #ff3355;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .gameover-title {
+            font-size: clamp(18px, 7cqw, 30px);
+            white-space: nowrap;
+            font-weight: bold;
+            color: #ff3355;
+        }
 
         #game-container {
+            container-type: inline-size;
             width: 100%;
             aspect-ratio: 4 / 3;
             border: 2px solid #333;
@@ -247,17 +325,21 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 8px;
+            padding: 10px;
+            overflow: hidden;
             z-index: 300;
         }
         .victory-title {
-            font-size: 36px;
+            font-size: clamp(18px, 7cqw, 36px);
+            white-space: nowrap;
             font-weight: 900;
             background: linear-gradient(45deg, #ffcc00, #ff8800, #00ffcc, #ff00ff);
             background-size: 300% 300%;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             animation: rainbowGlow 3s ease infinite;
-            margin: 0 0 10px 0;
+            margin: 0;
             text-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
         }
         @keyframes rainbowGlow {
@@ -270,15 +352,19 @@
             border: 2px solid #ffcc00;
             box-shadow: 0 0 25px rgba(255, 204, 0, 0.3);
             border-radius: 8px;
-            padding: 16px 24px;
+            padding: 10px 20px;
             text-align: center;
-            font-size: 13px;
-            line-height: 1.8;
-            margin-bottom: 16px;
+            font-size: clamp(11px, 2.4cqw, 13px);
+            line-height: 1.55;
+            margin-bottom: 0;
+            white-space: nowrap;
         }
-        .victory-stats span { color: #ffcc00; font-weight: bold; font-size: 15px; }
-        .victory-buttons { display: flex; gap: 12px; }
-        .victory-btn { padding: 10px 20px; font-size: 13px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .victory-stats span { color: #ffcc00; font-weight: bold; font-size: 1.15em; }
+        #gameover-modal .victory-stats { font-size: clamp(11px, 2.4cqw, 13px); padding: 8px 16px; }
+        #gameover-modal .victory-buttons { flex-wrap: nowrap; }
+        #gameover-modal .victory-btn { padding: 8px 12px; white-space: nowrap; }
+        .victory-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+        .victory-btn { padding: 8px 16px; font-size: 13px; border-radius: 6px; cursor: pointer; font-weight: bold; }
 
         #upgrade-popup {
             position: absolute;
@@ -347,7 +433,7 @@
         .upgrade-btn.maxlevel { background: #3a2a1a; border-color: #ffaa00; padding: 4px 6px; }
         .upgrade-btn.sell { margin-top: 1px; border-color: #ff4455; background: #3a1a22; padding: 4px 6px; }
 
-        .info { font-size: 11px; color: #aaa; margin-top: 6px; text-align: center; line-height: 1.4; }
+        .info { font-size: 11px; color: #aaa; margin-top: 4px; text-align: center; line-height: 1.4; }
         #game-container canvas {
             display: block;
             width: 100% !important;
@@ -426,12 +512,12 @@
     <div id="ui-container">
         <div id="ui">
             <button id="home-return-btn">🏠 モード選択</button>
-            <button id="next-wave-btn">次のフェーズ</button>
             <div>所持金: <span id="gold-count" class="gold-text">500 G</span></div>
             <div>到達: <span id="wave-count" style="color: #ffcc00; font-weight: bold;">1</span>/<span id="max-wave-text">100</span></div>
             <div>残り: <span id="enemy-count" style="color: #00ffcc; font-weight: bold;">0</span></div>
             <div>撃破: <span id="kill-count" style="color: #ff3366; font-weight: bold;">0</span></div>
         </div>
+        <div class="bars-row">
         <div class="bar-wrapper">
             <div class="bar-label"><span>ライフ残量</span><span id="life-text">20 / 20</span></div>
             <div class="progress-bar-container"><div id="life-bar"></div></div>
@@ -440,8 +526,17 @@
             <div class="bar-label"><span id="progress-mode-title">進行度</span><span id="game-progress-text">1%</span></div>
             <div class="progress-bar-container"><div id="game-progress-bar"></div></div>
         </div>
+        </div>
     </div>
 
+        <div id="control-bar">
+            <button id="next-wave-btn">次へ</button>
+            <button id="pause-btn" type="button" aria-pressed="false">⏸ 一時停止</button>
+            <button id="speed-btn" type="button">▶ 速度 1x</button>
+            <button id="auto-wave-btn" type="button" aria-pressed="true">自動ON</button>
+            <span id="operation-hint" aria-live="polite">空きマスをクリックして砲台を配置（50G）</span>
+            <div id="auto-progress" aria-hidden="true"><div id="auto-progress-bar"></div></div>
+        </div>
     <div id="game-container">
         <div id="announcement"></div>
         <div id="victory-modal">
@@ -454,6 +549,20 @@
             </div>
             <div class="victory-buttons">
                 <button class="victory-btn" style="background: #00ffcc; color: #000;" onclick="GameApp.restart()">🔄 もう一度プレイ</button>
+                <button class="victory-btn" style="background: #ffcc00; color: #000;" onclick="GameApp.returnHome()">🏠 ホームへ戻る</button>
+            </div>
+        </div>
+
+        <div id="gameover-modal">
+            <div class="gameover-title">💀 GAME OVER</div>
+            <div class="victory-stats">
+                モード: <span id="gameover-mode-name">-</span><br>
+                到達フェーズ: <span id="gameover-wave">-</span><br>
+                総撃破数: <span id="gameover-kills">-</span> 敵<br>
+                最終残金: <span id="gameover-gold">-</span> G
+            </div>
+            <div class="victory-buttons">
+                <button class="victory-btn" style="background: #00ffcc; color: #000;" onclick="GameApp.restart()">🔄 最初から</button>
                 <button class="victory-btn" style="background: #ffcc00; color: #000;" onclick="GameApp.returnHome()">🏠 ホームへ戻る</button>
             </div>
         </div>
@@ -481,7 +590,6 @@
             </button>
         </div>
     </div>
-    <div class="info">💰 売却時は費やした全額が <span>100%満額返金</span> されます！</div>
 </div>
 
 <script>
@@ -591,6 +699,12 @@
     maxWaveConfig: 100,
     app: null,
     isRunning: false,
+    isPaused: false,
+    gameSpeed: 1,
+    autoNextWave: true,
+    framesSinceWaveStart: 0,
+    isPointerDown: false,
+    lastPlacedCell: null,
     life: 20,
     gold: 500,
     currentWave: 1,
@@ -653,6 +767,77 @@
       document.getElementById('home-screen').style.display = 'flex';
     },
 
+    setOperationHint(message) {
+      document.getElementById('operation-hint').textContent = message;
+    },
+
+    updateControlButtons() {
+      const pauseBtn = document.getElementById('pause-btn');
+      pauseBtn.textContent = this.isPaused ? '▶ 再開' : '⏸ 一時停止';
+      pauseBtn.setAttribute('aria-pressed', String(this.isPaused));
+      const speedBtn = document.getElementById('speed-btn');
+      speedBtn.textContent = `速度 ${'▶'.repeat(this.gameSpeed)}`;
+      speedBtn.setAttribute('aria-label', `ゲーム速度 ${this.gameSpeed}倍`);
+      speedBtn.dataset.speed = String(this.gameSpeed);
+      document.getElementById('next-wave-btn').disabled =
+        this.isPaused || this.life <= 0 || this.isGameCleared || this.currentWave > this.maxWaveConfig;
+      const autoBtn = document.getElementById('auto-wave-btn');
+      autoBtn.textContent = this.autoNextWave ? `自動ON（${this.getAutoIntervalSeconds()}秒）` : '自動で次のフェーズ: OFF';
+      autoBtn.setAttribute('aria-pressed', String(this.autoNextWave));
+    },
+
+    togglePause() {
+      if (!this.isRunning || this.life <= 0 || this.isGameCleared) return;
+      this.isPaused = !this.isPaused;
+      this.updateControlButtons();
+      if (!this.isPaused && this.currentWave === 1 && this.activeWaves.length === 0 && this.enemies.length === 0) {
+        this.startNextWave({ keepSelection: true });
+      } else {
+        this.setOperationHint(this.isPaused ? '一時停止中：配置や進化ができます' : '再開しました');
+      }
+    },
+
+    cycleSpeed() {
+      this.gameSpeed = this.gameSpeed >= 3 ? 1 : this.gameSpeed + 1;
+      this.updateControlButtons();
+      this.setOperationHint(`速度 ${'▶'.repeat(this.gameSpeed)}（${this.gameSpeed}倍）`);
+    },
+
+    getAutoIntervalSeconds() {
+      const baseSeconds = { tutorial: 20, training: 17, easy: 15, normal: 12, hard: 10 }[this.currentMode] ?? 12;
+      const startedWave = Math.max(1, this.currentWave - 1);
+      return Math.max(7, Math.round(baseSeconds - (startedWave - 1) * 0.1));
+    },
+
+    toggleAutoNextWave() {
+      this.autoNextWave = !this.autoNextWave;
+      if (!this.autoNextWave) document.getElementById('auto-progress-bar').style.width = '0%';
+      this.updateControlButtons();
+      this.setOperationHint(this.autoNextWave ? `自動開始ON：フェーズ開始から${this.getAutoIntervalSeconds()}秒後に次へ` : '自動開始OFF');
+    },
+
+    startNextWave(options = {}) {
+      SoundSystem.init();
+      if (!options.keepSelection) this.hideUpgradePopup();
+      if (!this.isRunning || this.life <= 0 || this.currentWave > this.maxWaveConfig || this.isGameCleared) return false;
+      const waveNum = this.currentWave;
+      const count = Math.floor((30 + Math.pow(waveNum, 0.8) * 2.2) * 10);
+      this.activeWaves.push({
+        waveNumber: waveNum, enemiesToSpawn: count, totalEnemies: count,
+        minHp: Math.floor(8 + waveNum * 1.5), maxHp: Math.floor(18 + waveNum * 6 + Math.pow(waveNum, 1.2) * 0.8),
+        minSpeed: Math.min(1.2, 0.45 + waveNum * 0.005), maxSpeed: Math.min(2.0, 0.85 + waveNum * 0.01),
+        maxDef: Math.floor(waveNum * 0.25)
+      });
+      this.totalAllWaveEnemies += count;
+      SoundSystem.waveStart();
+      this.currentWave++;
+      this.framesSinceWaveStart = 0;
+      this.updateControlButtons();
+      document.getElementById('wave-count').textContent = Math.min(this.maxWaveConfig, this.currentWave);
+      this.setOperationHint(`フェーズ ${waveNum} を開始しました`);
+      return true;
+    },
+
     initInstance() {
       this.isRunning = false;
       if (this.app) {
@@ -678,6 +863,12 @@
       this.bullets = []; this.bulletPool = [];
       this.towers = []; this.victoryParticles = [];
       this.selectedTower = null;
+      this.isPaused = true;
+      this.isPointerDown = false;
+      this.lastPlacedCell = null;
+      this.updateControlButtons();
+      this.setOperationHint('一時停止中：配置後に「再開」を押してください');
+      document.getElementById('gameover-modal').style.display = 'none';
       this.textureCache.clear();
 
       this.grid = Array.from({ length: this.ROWS }, () => new Array(this.COLS).fill(0));
@@ -696,6 +887,7 @@
       this.app.stage.scale.set(this.scaleX, this.scaleY);
 
       this.gridContainer = new PIXI.Container();
+      this.previewContainer = new PIXI.Container();
       this.rangeGuideContainer = new PIXI.Container();
       this.towerContainer = new PIXI.Container();
       this.enemyContainer = new PIXI.Container();
@@ -704,6 +896,7 @@
 
       this.app.stage.addChild(
         this.gridContainer,
+        this.previewContainer,
         this.rangeGuideContainer,
         this.towerContainer,
         this.enemyContainer,
@@ -718,21 +911,78 @@
       this.bulletTexture = this.app.renderer.generateTexture(bulletGfx);
 
       const nextBtn = document.getElementById('next-wave-btn');
-      nextBtn.disabled = false;
-      nextBtn.textContent = '次のフェーズ';
+      nextBtn.disabled = this.isPaused;
+      nextBtn.textContent = '次へ';
       document.getElementById('wave-count').textContent = '1';
 
-      this.app.view.addEventListener('pointerdown', (e) => {
-        if (!this.isRunning) return;
-        SoundSystem.init();
+      const getCell = (e) => {
         const rect = this.app.view.getBoundingClientRect();
-
-        // 拡大スケーリング分を逆算して正しいグリッド位置を取得する
         const clickX = ((e.clientX - rect.left) * (this.BASE_WIDTH / rect.width)) / this.scaleX;
         const clickY = ((e.clientY - rect.top) * (this.BASE_HEIGHT / rect.height)) / this.scaleY;
+        return { gx: Math.floor(clickX / this.TILE_SIZE), gy: Math.floor(clickY / this.TILE_SIZE) };
+      };
 
-        const gx = Math.floor(clickX / this.TILE_SIZE);
-        const gy = Math.floor(clickY / this.TILE_SIZE);
+      const drawPlacementPreview = (gx, gy) => {
+        this.previewContainer.removeChildren();
+        if (gx < 0 || gx >= this.COLS || gy < 0 || gy >= this.ROWS) return;
+        const existing = this.towers.find(t => t.gx === gx && t.gy === gy);
+        const isStartOrGoal = gy === Math.floor(this.ROWS / 2) && (gx === 0 || gx === this.COLS - 1);
+        let canPlace = !existing && !isStartOrGoal && this.gold >= 50;
+        if (canPlace) {
+          this.grid[gy][gx] = 1;
+          canPlace = this.isPathValid();
+          this.grid[gy][gx] = 0;
+        }
+        const color = existing ? 0xffcc00 : (canPlace ? 0x00ffcc : 0xff3355);
+        const gfx = new PIXI.Graphics();
+        gfx.lineStyle(2 / this.scaleX, color, 0.9);
+        gfx.beginFill(color, 0.16);
+        gfx.drawRect(gx * this.TILE_SIZE + 1, gy * this.TILE_SIZE + 1, this.TILE_SIZE - 2, this.TILE_SIZE - 2);
+        gfx.endFill();
+        if (!existing) {
+          gfx.lineStyle(1.5 / this.scaleX, color, 0.65);
+          gfx.beginFill(color, 0.06);
+          gfx.drawCircle(gx * this.TILE_SIZE + this.TILE_SIZE / 2, gy * this.TILE_SIZE + this.TILE_SIZE / 2, 95);
+          gfx.endFill();
+        }
+        this.previewContainer.addChild(gfx);
+      };
+
+      this.app.view.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        this.hideUpgradePopup();
+      });
+
+      this.app.view.addEventListener('pointermove', (e) => {
+        if (!this.isRunning) return;
+        const { gx, gy } = getCell(e);
+        drawPlacementPreview(gx, gy);
+        if (this.isPointerDown && e.shiftKey) {
+          const key = `${gx},${gy}`;
+          if (key !== this.lastPlacedCell && !this.towers.some(t => t.gx === gx && t.gy === gy)) {
+            this.lastPlacedCell = key;
+            this.placeTower(gx, gy);
+            drawPlacementPreview(gx, gy);
+          }
+        }
+      });
+
+      this.app.view.addEventListener('pointerleave', () => {
+        this.previewContainer.removeChildren();
+        this.isPointerDown = false;
+      });
+
+      window.addEventListener('pointerup', () => {
+        this.isPointerDown = false;
+        this.lastPlacedCell = null;
+      });
+
+      this.app.view.addEventListener('pointerdown', (e) => {
+        if (!this.isRunning || e.button === 2) return;
+        SoundSystem.init();
+        this.isPointerDown = true;
+        const { gx, gy } = getCell(e);
+        this.lastPlacedCell = `${gx},${gy}`;
 
         if (gx >= 0 && gx < this.COLS && gy >= 0 && gy < this.ROWS) {
           const existing = this.towers.find(t => t.gx === gx && t.gy === gy);
@@ -742,12 +992,13 @@
           } else {
             this.hideUpgradePopup();
             this.placeTower(gx, gy);
+            drawPlacementPreview(gx, gy);
           }
         }
       });
 
       let frameCount = 0;
-      this.app.ticker.add(() => {
+      const stepGame = () => {
         if (!this.isRunning || !this.app) return;
         frameCount++;
 
@@ -798,7 +1049,20 @@
             this.life -= (e.isBoss ? 5 : 1);
             this.recycleEnemy(e, i);
             this.updateProgressBar();
-            if (this.life <= 0) { nextBtn.disabled = true; nextBtn.textContent = 'ゲームオーバー'; return; }
+            if (this.life <= 0) {
+              nextBtn.disabled = true;
+              nextBtn.textContent = 'ゲームオーバー';
+              this.isPaused = true;
+              this.updateControlButtons();
+              this.hideUpgradePopup();
+              document.getElementById('gameover-mode-name').textContent = this.MODES[this.currentMode].name;
+              document.getElementById('gameover-wave').textContent = Math.min(this.maxWaveConfig, this.currentWave);
+              document.getElementById('gameover-kills').textContent = this.killCount;
+              document.getElementById('gameover-gold').textContent = this.gold;
+              document.getElementById('gameover-modal').style.display = 'flex';
+              this.setOperationHint('ゲームオーバー：「最初から」で再挑戦');
+              return;
+            }
           }
         }
 
@@ -861,8 +1125,31 @@
           this.triggerVictory();
         }
 
+        if (this.currentWave > 1) this.framesSinceWaveStart++;
+        {
+          const intervalFrames = this.getAutoIntervalSeconds() * 60;
+          const ratio = this.autoNextWave && this.currentWave > 1
+            ? Math.min(1, this.framesSinceWaveStart / intervalFrames) : 0;
+          document.getElementById('auto-progress-bar').style.width = `${ratio * 100}%`;
+        }
+        if (this.autoNextWave && this.currentWave <= this.maxWaveConfig && this.currentWave > 1) {
+          const autoIntervalFrames = this.getAutoIntervalSeconds() * 60;
+          const remainingFrames = autoIntervalFrames - this.framesSinceWaveStart;
+          if (remainingFrames <= 180 && remainingFrames > 0 && this.framesSinceWaveStart % 60 === 0) {
+            this.setOperationHint(`自動開始まで ${Math.ceil(remainingFrames / 60)} 秒`);
+          }
+          if (remainingFrames <= 0) {
+            this.startNextWave({ keepSelection: true });
+          }
+        }
+
         document.getElementById('enemy-count').textContent = this.enemies.length;
         document.getElementById('kill-count').textContent = this.killCount;
+      };
+
+      this.app.ticker.add(() => {
+        if (!this.isRunning || !this.app || this.isPaused) return;
+        for (let i = 0; i < this.gameSpeed; i++) stepGame();
       });
 
       this.drawGrid();
@@ -901,6 +1188,7 @@
       setTimeout(() => { document.getElementById('victory-modal').style.display = 'flex'; }, 800);
       document.getElementById('next-wave-btn').disabled = true;
       document.getElementById('next-wave-btn').textContent = 'ALL CLEARED!';
+      this.updateControlButtons();
     },
 
     updateFlowField() {
@@ -1155,11 +1443,20 @@
     },
 
     placeTower(gx, gy) {
-      if (this.gold < 50 || (gx === 0 && gy === Math.floor(this.ROWS / 2)) || (gx === this.COLS - 1 && gy === Math.floor(this.ROWS / 2))) return;
-      if (this.grid[gy][gx] === 1) return;
+      if (gx < 0 || gx >= this.COLS || gy < 0 || gy >= this.ROWS) return false;
+      if (this.gold < 50) { this.setOperationHint('所持金が足りません（砲台は50G）'); return false; }
+      if ((gx === 0 && gy === Math.floor(this.ROWS / 2)) || (gx === this.COLS - 1 && gy === Math.floor(this.ROWS / 2))) {
+        this.setOperationHint('入口と出口には配置できません');
+        return false;
+      }
+      if (this.grid[gy][gx] === 1) return false;
 
       this.grid[gy][gx] = 1;
-      if (!this.isPathValid()) { this.grid[gy][gx] = 0; return; }
+      if (!this.isPathValid()) {
+        this.grid[gy][gx] = 0;
+        this.setOperationHint('進路をふさぐため配置できません');
+        return false;
+      }
 
       this.gold -= 50;
       this.updateGoldUI();
@@ -1179,6 +1476,8 @@
       this.updateTowerGraphics(tower);
       this.towers.push(tower);
       SoundSystem.upgrade();
+      this.setOperationHint('砲台を配置しました（クリックで進化）');
+      return true;
     },
 
     updateTowerGraphics(tower) {
@@ -1334,26 +1633,45 @@
     }
   };
 
-  document.getElementById('next-wave-btn').addEventListener('click', () => {
-    SoundSystem.init();
-    GameApp.hideUpgradePopup();
-    if (GameApp.isRunning && GameApp.life > 0 && GameApp.currentWave <= GameApp.maxWaveConfig && !GameApp.isGameCleared) {
-      const waveNum = GameApp.currentWave;
-      const count = Math.floor((30 + Math.pow(waveNum, 0.8) * 2.2) * 10);
-      GameApp.activeWaves.push({
-        waveNumber: waveNum, enemiesToSpawn: count, totalEnemies: count,
-        minHp: Math.floor(8 + waveNum * 1.5), maxHp: Math.floor(18 + waveNum * 6 + Math.pow(waveNum, 1.2) * 0.8),
-        minSpeed: Math.min(1.2, 0.45 + waveNum * 0.005), maxSpeed: Math.min(2.0, 0.85 + waveNum * 0.01),
-        maxDef: Math.floor(waveNum * 0.25)
-      });
-      GameApp.totalAllWaveEnemies += count;
-      SoundSystem.waveStart();
-      GameApp.currentWave++;
-      document.getElementById('wave-count').textContent = Math.min(GameApp.maxWaveConfig, GameApp.currentWave);
+  document.getElementById('next-wave-btn').addEventListener('click', () => GameApp.startNextWave());
+  document.getElementById('pause-btn').addEventListener('click', () => GameApp.togglePause());
+  document.getElementById('speed-btn').addEventListener('click', () => GameApp.cycleSpeed());
+  document.getElementById('auto-wave-btn').addEventListener('click', () => GameApp.toggleAutoNextWave());
+
+  document.getElementById('home-return-btn').addEventListener('click', () => {
+    const inProgress = GameApp.isRunning && !GameApp.isGameCleared && GameApp.life > 0 &&
+      (GameApp.towers.length > 0 || GameApp.activeWaves.length > 0 || GameApp.currentWave > 1);
+    if (!inProgress || window.confirm('プレイ中のゲームを終了してモード選択へ戻りますか？')) {
+      GameApp.returnHome();
     }
   });
 
-  document.getElementById('home-return-btn').addEventListener('click', () => GameApp.returnHome());
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('game-view').style.display !== 'flex') return;
+    if (e.target.matches('input, textarea, select')) return;
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      GameApp.togglePause();
+    } else if (e.key === 'f' || e.key === 'F') {
+      GameApp.cycleSpeed();
+    } else if (e.key === 'n' || e.key === 'N') {
+      GameApp.startNextWave();
+    } else if (e.key === 'Escape') {
+      GameApp.hideUpgradePopup();
+    } else if (GameApp.selectedTower && /^[1-8]$/.test(e.key)) {
+      const buttons = [...document.querySelectorAll('#popup-evolve-options .upgrade-btn')]
+        .filter(btn => btn.offsetParent !== null && !btn.disabled);
+      buttons[Number(e.key) - 1]?.click();
+    } else if (GameApp.selectedTower && (e.key === 'l' || e.key === 'L')) {
+      document.getElementById('popup-levelup-btn').click();
+    } else if (GameApp.selectedTower && (e.key === 'm' || e.key === 'M')) {
+      document.getElementById('popup-maxlevel-btn').click();
+    } else if (GameApp.selectedTower && (e.key === 'Delete' || e.key === 'Backspace')) {
+      e.preventDefault();
+      document.querySelector('.upgrade-btn.sell').click();
+    }
+  });
 
   document.querySelectorAll('.upgrade-btn').forEach(btn => {
     btn.addEventListener('mouseenter', () => {
