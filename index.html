@@ -666,6 +666,7 @@
     isPaused: false,
     gameSpeed: 1,
     autoNextWave: false,
+    autoWaitFrames: 0,
     isPointerDown: false,
     lastPlacedCell: null,
     life: 20,
@@ -742,6 +743,8 @@
       speedBtn.textContent = `速度 ${'▶'.repeat(this.gameSpeed)}`;
       speedBtn.setAttribute('aria-label', `ゲーム速度 ${this.gameSpeed}倍`);
       speedBtn.dataset.speed = String(this.gameSpeed);
+      document.getElementById('next-wave-btn').disabled =
+        this.isPaused || this.life <= 0 || this.isGameCleared || this.currentWave > this.maxWaveConfig;
       const autoBtn = document.getElementById('auto-wave-btn');
       autoBtn.textContent = `自動で次のフェーズ: ${this.autoNextWave ? 'ON' : 'OFF'}`;
       autoBtn.setAttribute('aria-pressed', String(this.autoNextWave));
@@ -767,7 +770,8 @@
     toggleAutoNextWave() {
       this.autoNextWave = !this.autoNextWave;
       this.updateControlButtons();
-      this.setOperationHint(this.autoNextWave ? '自動開始ON：敵がいなくなると次へ進みます' : '自動開始OFF');
+      this.autoWaitFrames = 0;
+      this.setOperationHint(this.autoNextWave ? '自動開始ON：倒し終わって3秒後に次へ進みます' : '自動開始OFF');
     },
 
     startNextWave(options = {}) {
@@ -785,6 +789,8 @@
       this.totalAllWaveEnemies += count;
       SoundSystem.waveStart();
       this.currentWave++;
+      this.autoWaitFrames = 0;
+      this.updateControlButtons();
       document.getElementById('wave-count').textContent = Math.min(this.maxWaveConfig, this.currentWave);
       this.setOperationHint(`フェーズ ${waveNum} を開始しました`);
       return true;
@@ -863,7 +869,7 @@
       this.bulletTexture = this.app.renderer.generateTexture(bulletGfx);
 
       const nextBtn = document.getElementById('next-wave-btn');
-      nextBtn.disabled = false;
+      nextBtn.disabled = this.isPaused;
       nextBtn.textContent = '次のフェーズ';
       document.getElementById('wave-count').textContent = '1';
 
@@ -1077,8 +1083,18 @@
           this.triggerVictory();
         }
 
-        if (this.autoNextWave && this.activeWaves.length === 0 && this.enemies.length === 0 && this.currentWave <= this.maxWaveConfig) {
-          this.startNextWave({ keepSelection: true });
+        if (this.autoNextWave && this.activeWaves.length === 0 && this.enemies.length === 0 && this.currentWave <= this.maxWaveConfig && this.currentWave > 1) {
+          this.autoWaitFrames++;
+          const remainingSeconds = Math.ceil((180 - this.autoWaitFrames) / 60);
+          if (this.autoWaitFrames % 60 === 1) {
+            this.setOperationHint(`自動開始まで ${remainingSeconds} 秒`);
+          }
+          if (this.autoWaitFrames >= 180) {
+            this.autoWaitFrames = 0;
+            this.startNextWave({ keepSelection: true });
+          }
+        } else {
+          this.autoWaitFrames = 0;
         }
 
         document.getElementById('enemy-count').textContent = this.enemies.length;
@@ -1126,6 +1142,7 @@
       setTimeout(() => { document.getElementById('victory-modal').style.display = 'flex'; }, 800);
       document.getElementById('next-wave-btn').disabled = true;
       document.getElementById('next-wave-btn').textContent = 'ALL CLEARED!';
+      this.updateControlButtons();
     },
 
     updateFlowField() {
